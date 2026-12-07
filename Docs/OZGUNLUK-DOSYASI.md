@@ -168,10 +168,31 @@ incelendi:
   (FFmpeg LGPL 2.1+, mpg123, twolame, soxr, live555, libsmb2, libnfs: LGPL;
   opus, vorbis, theora, speex, vpx, aom, dav1d, libarchive: BSD; libass: ISC;
   libxml2: MIT; FreeType: FTL/GPL ikili lisans).
-- **Doğrulanamayan:** `codec_libzvbi` (teletext) modülünün dayandığı libzvbi
-  sürümünün lisansı ve 241 modülün kaynak başlıklarının tek tek lisansı bu
-  ikili denetimle kanıtlanamaz; VLCKit 3.6.0 derleme betiği ve kaynak
-  başlıklarıyla bir hukuk danışmanı tarafından teyit edilmesi önerilir.
+- `codec_libzvbi` (teletext) modülünün dayandığı libzvbi için bkz. 4.3 —
+  **GPL-2 lisanslı bir dosya ikilide bulundu.**
+
+### 4.3 libzvbi denetimi (7 Aralık 2026, yerel, ikili ve kaynak)
+
+| Soru | Kanıt | Sonuç |
+|---|---|---|
+| Dağıtılan VLCKit hangi kaynaktan? | vlckit-spm `generate.sh` (3.6.0): `download.videolan.org/pub/cocoapods/prod/MobileVLCKit-3.6.0-c73b779f-dd8bfdba.tar.xz`; VideoLAN GitLab: VLCKit `3.6.0` etiketi = `c73b779f`, VLC `3.0.21` etiketi = `dd8bfdba` | VideoLAN'ın resmi derlemesi, değiştirilmemiş. Uygulamadaki kaynak bağlantıları tam doğru sürümü gösteriyor |
+| İncelenen ikili | `VLCKit-all.xcframework.zip` SHA-256 `5da4747e…53f6` = `Package.swift` checksum; içindeki iOS MobileVLCKit SHA-256 `7ee7971f…e8bd` (4.2 ile aynı) | Uygulamaya giren ikilinin kendisi |
+| libzvbi sürümü ve kaynağı | VLC 3.0.21 `contrib/src/zvbi/rules.mak`: `ZVBI_VERSION := 0.2.35`; indirilen `zvbi-0.2.35.tar.bz2` SHA-512 = VLC `contrib/src/zvbi/SHA512SUMS` | Tam olarak VLC'nin kullandığı tarball |
+| libzvbi lisansı | `src/*.c` çoğunlukla "GNU Library General Public License … version 2 … or (at your option) any later version"; **`src/packet-830.c`: "GNU General Public License version 2"** (© 2003-2004 Michael H. Schimek, "or later" yok) | Kütüphane karışık lisanslı; bir dosya GPL-2-only |
+| GPL-2 dosyası ikilide mi? | `packet.c` (LGPL) `vbi_decode_teletext_8301_local_time` ve `vbi_decode_teletext_8302_pdc` çağırıyor; arm64 diliminin sembol tablosunda (74.362 sembol) `_vbi_decode_teletext_8301_cni`, `_8301_local_time`, `_8302_cni`, `_8302_pdc` **tanımlı** | **Evet.** GPL-2-only kod MobileVLCKit.framework içinde statik olarak bulunuyor |
+
+**Anlamı (hukuki görüş değildir):** MobileVLCKit yalnızca LGPL-2.1 bileşenlerinden
+oluşmuyor. GPL-2 kapsamındaki kodu içeren bir ikiliyi kapalı kaynaklı bir
+uygulamayla App Store koşullarında dağıtmak, GPL-2'nin kaynak açma (§3) ve
+"ek kısıtlama getirmeme" (§6) koşullarıyla çatışabilir. Bu durum VLCKit 3.6.0
+kullanan tüm buildler için geçerlidir (build 14'e özgü değildir) ve App Review
+kriteri değildir; risk, telif sahibinin talebidir. Teknik giderim seçenekleri:
+(1) libzvbi olmadan (`codec_libzvbi` kapalı) kendi VLCKit derlemesini üretip
+paketi bu ikiliye bağlamak; (2) VLCKit yedek motorunu kaldırmak; (3) telif
+sahibinden izin. Karar ve hukuki değerlendirme proje sahibine/hukuk danışmanına
+aittir. Yeniden üretmek için: zip'i indir, SHA-256'yı `Package.swift`
+checksum'ı ile karşılaştır, `python3 Scripts/audit-vlckit-zvbi.py <zip>`
+(iOS arm64 dilimini `LC_SYMTAB` üzerinden okur; macOS gerekmez).
 
 3. **Kaynağın üç yıl erişilebilirliği:** LGPL-2.1 §6, karşılık gelen kaynağın
    sağlanmasını ister. Şu an upstream VideoLAN deposuna bağlantı veriliyor;
