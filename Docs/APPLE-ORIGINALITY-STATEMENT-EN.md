@@ -1,6 +1,7 @@
 # Octopus Player for iOS — Technical Originality Statement
 
 App: Octopus Player · Bundle ID `com.octopus.iptv` · Apple ID 6802840384 · Build 1.0.0 (14)
+
 Prepared: December 7, 2026
 
 This statement responds to the Guideline 4.3(a) messages of October 7 and
@@ -21,19 +22,16 @@ repository, and we are glad to provide repository excerpts on request.
   journey on iPhone and iPad simulators.
 - No third-party source code is vendored in the repository. The app has
   three open-source dependencies, resolved by Swift Package Manager:
-  - GRDB.swift (MIT), for the on-device SQLite database
-  - Nuke (MIT), for image caching
-  - VLCKit (LGPL-2.1, unmodified), as a compatibility player for formats
-    the native player cannot open
-
-  Their licenses are shown in the app under Settings > App > Open Source
-  Licenses.
+  GRDB.swift (MIT) for the on-device SQLite database, Nuke (MIT) for image
+  caching, and VLCKit (LGPL-2.1, unmodified) as a compatibility player for
+  formats the native player cannot open. Their licenses are shown in the app
+  under Settings > App > Open Source Licenses.
 
 ## 2. Design specific to Octopus
 
 - **Two playback engines with one coordinator.** AVPlayer is the primary
-  engine, so Picture in Picture, AirPlay, and Now Playing work through the
-  system. VLCKit is used only when a stream needs it, and the coordinator
+  engine and uses the system Now Playing, AirPlay, and Picture in Picture
+  APIs. VLCKit is used only when a stream needs it, and the coordinator
   falls back to it at most once. A watcher detects streams where AVPlayer
   plays audio but renders no video.
 - **One playback session for preview and full screen.** The live preview
