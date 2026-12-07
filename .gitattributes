@@ -31,3 +31,6 @@
 *.jpeg   binary
 *.pdf    binary
 *.xcframework/** binary
+
+# Canlı site sayfasının bayt bayt kopyası; hash doğrulaması için dönüştürülmez.
+Docs/website-privacy-policy/*.html -text
