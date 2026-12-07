@@ -121,7 +121,6 @@ struct SourceHealthScreen: View {
         case .xtream: return "Xtream hesabı"
         case .m3u: return "M3U listesi"
         case .localFile: return "Yerel M3U dosyası"
-        case .activation: return "Aktivasyon kaynağı"
         case .sampleLibrary: return "Örnek kütüphane"
         }
     }

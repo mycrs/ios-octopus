@@ -159,6 +159,11 @@ extension PlayerScreen {
         // Ekran görüntüsü testi gerçek video yüklendikten sonra çalışır.
         // Süreye güvenmek yerine DEBUG kapısında görünürlüğü kesinleştir.
         guard !keepsControlsVisible, !controlsPressState.isPressed else { return }
+        // Kullanıcı otomatik gizlemeyi kapattıysa veya VoiceOver/Anahtar
+        // Denetimi açıksa denetimler zamanla kaybolmaz (Apple HIG: yardımcı
+        // teknoloji kullanıcısına süre baskısı yaratma).
+        guard preferences?.autoHidesControls ?? true,
+              !voiceOverEnabled, !switchControlEnabled else { return }
 
         hideControlsTask = Task {
             try? await Task.sleep(for: autoHideDelay)

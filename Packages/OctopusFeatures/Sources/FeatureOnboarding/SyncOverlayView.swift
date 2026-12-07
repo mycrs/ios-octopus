@@ -11,8 +11,6 @@ struct SyncOverlayView: View {
 
     let step: AddPlaylistViewModel.Step
     let counts: SyncContentCounts
-    let brandName: String
-    let logoURL: URL?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.brandColor) private var brandColor
     @Environment(\.locale) private var locale
@@ -31,11 +29,10 @@ struct SyncOverlayView: View {
                     fraction: fraction,
                     isFinished: isFinished,
                     isPulsing: isPulsing,
-                    reduceMotion: reduceMotion,
-                    logoURL: logoURL
+                    reduceMotion: reduceMotion
                 )
 
-                Text(brandName)
+                Text(verbatim: "Octopus")
                     .font(Theme.Typography.rowTitle.weight(.semibold))
                     .foregroundColor(Theme.Palette.textPrimary)
                     .lineLimit(1)

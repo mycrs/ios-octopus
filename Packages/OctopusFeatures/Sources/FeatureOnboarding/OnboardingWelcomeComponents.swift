@@ -20,16 +20,14 @@ struct OnboardingBackgroundGlow: View {
 }
 
 struct OnboardingWelcomeBrand: View {
-    let brandName: String
-    let logoURL: URL?
     @Environment(\.brandColor) private var brandColor
 
     var body: some View {
         VStack(spacing: Theme.Spacing.md) {
-            brandMark
+            OnboardingBrandLogo(size: 92)
 
             VStack(spacing: Theme.Spacing.sm) {
-                Text(brandName)
+                Text(verbatim: "Octopus")
                     .font(Theme.Typography.screenTitle)
                     .foregroundColor(Theme.Palette.textPrimary)
                     .multilineTextAlignment(.center)
@@ -41,16 +39,10 @@ struct OnboardingWelcomeBrand: View {
             }
         }
     }
-
-    @ViewBuilder
-    private var brandMark: some View {
-        OnboardingBrandLogo(logoURL: logoURL, size: 92)
-    }
 }
 
-/// Kurulum akışındaki bütün marka yüzeylerinin aynı logo/fallback kuralını kullanmasını sağlar.
+/// Kurulum akışındaki bütün marka yüzeyleri aynı gömülü ürün logosunu kullanır.
 struct OnboardingBrandLogo: View {
-    let logoURL: URL?
     let size: CGFloat
 
     var body: some View {

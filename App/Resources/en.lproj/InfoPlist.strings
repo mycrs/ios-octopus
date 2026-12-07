@@ -1,1 +1,1 @@
-"NSLocalNetworkUsageDescription" = "Used to access streams on your local network.";
+"NSLocalNetworkUsageDescription" = "Octopus connects to your local network only when you add a playlist or stream from a media server on your home network.";

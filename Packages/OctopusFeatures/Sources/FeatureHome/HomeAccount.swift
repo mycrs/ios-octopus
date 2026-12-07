@@ -30,7 +30,7 @@ public struct HomeAccount: Equatable, Sendable {
     public let urgency: Urgency
 
     /// ⚠️ Eşik neden 7 gün: IPTV aboneliklerinin çoğu aylık yenilenir.
-    /// Bir hafta, kullanıcının bayisine ulaşıp yenilemesi için yeterli
+    /// Bir hafta, kullanıcının hizmet sağlayıcısıyla yenilemesi için yeterli
     /// ama her gün uyarı görmesine yol açmayacak kadar dar.
     static let warningThresholdDays = 7
 

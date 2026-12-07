@@ -1,12 +1,10 @@
 import SwiftUI
 import OctopusDesignSystem
 
-/// Hızlı kurulumda PIN ile korunan listenin uygulama giriş kapısı.
+/// Kullanıcının PIN koyduğu listenin uygulama giriş kapısı.
 struct PlaylistAccessGateView: View {
 
     let playlistName: String?
-    let logoURL: URL?
-    let brandName: String
     let onUnlock: (String) async -> Bool
     let onManageSources: () -> Void
 
@@ -104,19 +102,12 @@ struct PlaylistAccessGateView: View {
         }
     }
 
-    @ViewBuilder
     private var brand: some View {
         VStack(spacing: Theme.Spacing.sm) {
-            if let logoURL {
-                RemoteImageView(url: logoURL, contentMode: .fit, targetWidth: 160) {
-                    DefaultBrandLogoView()
-                }
+            DefaultBrandLogoView()
                 .frame(width: 80, height: 80)
-            } else {
-                DefaultBrandLogoView()
-                    .frame(width: 80, height: 80)
-            }
-            Text(brandName)
+                .accessibilityHidden(true)
+            Text(verbatim: "Octopus")
                 .font(Theme.Typography.sectionTitle)
                 .foregroundColor(Theme.Palette.textPrimary)
         }

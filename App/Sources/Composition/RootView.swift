@@ -31,15 +31,7 @@ struct RootView: View {
             // eksik kalsa bile sistem siyahı görünmez.
             Theme.Palette.background.ignoresSafeArea()
 
-            if let gate = container.appConfig?.gate, gate.isBlocking {
-                // Panel bakım moduna aldı: içeriğe erişim kesilir ama
-                // kullanıcı sorunun geçici olduğunu ve nereye başvuracağını bilir.
-                MaintenanceGateView(
-                    gate: gate,
-                    contact: container.appConfig?.contact ?? .empty,
-                    onRetry: { Task { await container.refreshRemoteConfig() } }
-                )
-            } else if container.isResolvingPlaylistAccess {
+            if container.isResolvingPlaylistAccess {
                 LoadingStateView()
             } else if router.needsOnboarding {
                 OnboardingScreen(dependencies: container.makeOnboardingDependencies())
@@ -52,13 +44,11 @@ struct RootView: View {
             } else if container.isActivePlaylistLocked {
                 PlaylistAccessGateView(
                     playlistName: container.activePlaylistName,
-                    logoURL: container.themeController.logoURL,
-                    brandName: container.themeController.resellerName ?? "Octopus",
                     onUnlock: { pin in await container.unlockActivePlaylist(with: pin) },
                     onManageSources: { router.present(.playlistManager) }
                 )
             } else {
-                mainContent
+                tabs
                     .id(container.contentProtectionRevision)
             }
         }
@@ -79,35 +69,6 @@ struct RootView: View {
                 else { await container.lockProtectedContent() }
             }
         }
-    }
-
-    // MARK: - Ana içerik
-
-    /// Sekmeler ve üstünde (varsa) panel duyurusu.
-    private var mainContent: some View {
-        VStack(spacing: 0) {
-            if let announcement = displayedAnnouncement {
-                AnnouncementBanner(announcement: announcement) {
-                    container.dismissAnnouncement()
-                }
-                .padding(.horizontal, Theme.Spacing.md)
-                .padding(.top, Theme.Spacing.sm)
-                .transition(.move(edge: .top).combined(with: .opacity))
-            }
-            tabs
-        }
-        .animation(.easeInOut(duration: 0.25), value: displayedAnnouncement?.id)
-    }
-
-    private var displayedAnnouncement: Announcement? {
-#if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-startupAnnouncement") {
-            return Announcement(
-                message: "Hafta sonuna özel yeni kanallar ve seçili filmler şimdi yayında."
-            )
-        }
-#endif
-        return container.visibleAnnouncement
     }
 
     // MARK: - Sekmeler

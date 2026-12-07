@@ -21,7 +21,6 @@ public struct SettingsScreen: View {
     /// ortamdan geliyor, değişince oynatıcı bir sonraki yayında uyguluyor.
     @EnvironmentObject var playback: PlaybackPreferences
 
-    let contact: ContactChannels
     let dependencies: SettingsDependencies
     @State var confirmingAction: DataAction?
     @State var isEnteringPIN = false
@@ -56,7 +55,6 @@ public struct SettingsScreen: View {
 
     public init(dependencies: SettingsDependencies) {
         _viewModel = StateObject(wrappedValue: SettingsViewModel(dependencies: dependencies))
-        self.contact = dependencies.contact
         self.dependencies = dependencies
     }
 
@@ -66,10 +64,7 @@ public struct SettingsScreen: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
-                    SettingsHeaderView(
-                        name: theme.resellerName ?? "Octopus",
-                        logoURL: theme.logoURL
-                    )
+                    SettingsHeaderView()
 
                     if let message = viewModel.message {
                         InlineMessageView(text: language.localized(message), kind: .info)
@@ -82,7 +77,6 @@ public struct SettingsScreen: View {
                     playbackSection
                     startupSection
                     dataSection
-                    if contact.hasAny { supportSection }
                     aboutSection
                 }
                 .padding(Theme.Spacing.md)

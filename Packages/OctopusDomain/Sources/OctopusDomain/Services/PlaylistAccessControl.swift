@@ -1,9 +1,10 @@
 import Foundation
 
-/// Hızlı kurulumda korunan bir listenin uygulama içi erişim kapısı.
+/// Kullanıcının Ayarlar > Kaynaklar'da bir listeye koyduğu erişim PIN'i.
 ///
 /// Bu PIN, +18 içerik PIN'inden ayrıdır: biri bütün listeyi açar, diğeri
-/// yalnızca hassas içerik görünürlüğünü yönetir.
+/// yalnızca hassas içerik görünürlüğünü yönetir. Uygulama arka plana
+/// geçince bütün listeler yeniden kilitlenir.
 public protocol PlaylistAccessControlling: Sendable {
     func isProtected(_ playlistID: Playlist.ID) async -> Bool
     func isUnlocked(_ playlistID: Playlist.ID) async -> Bool
@@ -20,7 +21,7 @@ public enum PlaylistAccessError: Error, Equatable, Sendable {
 }
 
 extension PlaylistAccessControlling {
-    /// Hızlı kurulum formu tam dört rakam üretir.
+    /// Liste PIN'i tam dört rakamdır.
     public static func normalizePIN(_ raw: String) -> String? {
         PlaylistAccessPIN.normalize(raw)
     }

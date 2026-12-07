@@ -26,7 +26,7 @@ final class PlaylistRepositoryTests: XCTestCase {
             .xtream(host: URL(string: "http://panel.example.com:8080")!, username: "user"),
             .m3u(url: URL(string: "http://example.com/list.m3u")!),
             .m3uLocalFile(fileName: "liste.m3u"),
-            .activationCode(code: "ABC-123")
+            .sampleLibrary
         ]
 
         for kind in kinds {
@@ -49,7 +49,7 @@ final class PlaylistRepositoryTests: XCTestCase {
         let record = PlaylistRecord(
             id: "p1", name: "Bozuk", kindType: "xtream",
             host: nil, username: nil, url: nil, fileName: nil,
-            activationCode: nil, epgURL: nil,
+            epgURL: nil,
             createdAt: Date(timeIntervalSince1970: 0),
             lastSyncedAt: nil, isActive: false
         )
@@ -60,11 +60,27 @@ final class PlaylistRepositoryTests: XCTestCase {
         let record = PlaylistRecord(
             id: "p1", name: "Gelecekten", kindType: "quantum_stream",
             host: nil, username: nil, url: nil, fileName: nil,
-            activationCode: nil, epgURL: nil,
+            epgURL: nil,
             createdAt: Date(timeIntervalSince1970: 0),
             lastSyncedAt: nil, isActive: false
         )
         XCTAssertThrowsError(try record.toDomain())
+    }
+
+    func test_legacyActivationRow_isSkippedByListWithoutHidingOtherSources() async throws {
+        // Eski şemada `activationCode` türü tanımlıydı; bu tür artık okunmaz.
+        // Böyle bir satır kalmışsa diğer kaynaklar listelenmeye devam etmeli.
+        try await repository.add(makePlaylist(id: "p1"), password: nil)
+        try await database.write { db in
+            try db.execute(sql: """
+                INSERT INTO playlist (id, name, kindType, activationCode, createdAt, isActive)
+                VALUES ('legacy', 'Eski kod', 'activationCode', 'ABC-123', '2026-01-01', 0)
+                """)
+        }
+
+        let listed = try await repository.all()
+
+        XCTAssertEqual(listed.map(\.id.value), ["p1"])
     }
 
     // MARK: - Depo davranışı

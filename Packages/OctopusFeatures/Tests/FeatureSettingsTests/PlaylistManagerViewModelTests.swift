@@ -59,8 +59,9 @@ final class PlaylistManagerViewModelTests: XCTestCase {
             "M3U listesi"
         )
         XCTAssertEqual(
-            PlaylistManagerViewModel.detailText(for: .activationCode(code: "X")),
-            "Aktivasyon kodu"
+            PlaylistManagerViewModel.detailText(for: .m3uLocalFile(fileName: "1F2E.m3u")),
+            "İçe aktarılan M3U dosyası",
+            "Uygulama içi kopyanın teknik adı kullanıcıya gösterilmemeli"
         )
         XCTAssertEqual(
             PlaylistManagerViewModel.detailText(for: .sampleLibrary),
@@ -186,6 +187,58 @@ final class PlaylistManagerViewModelTests: XCTestCase {
         XCTAssertNotNil(viewModel.errorMessage)
         XCTAssertEqual(viewModel.rows.count, 1, "Hata listeyi boşaltmamalı")
         XCTAssertNil(viewModel.syncingID, "Gösterge temizlenmeli")
+    }
+
+    // MARK: - Liste PIN'i
+
+    func test_setPIN_protectsSourceAndKeepsCurrentSessionOpen() async {
+        playlists.storage = [makePlaylist(id: "p1", name: "Ev", isActive: true)]
+        let viewModel = makeViewModel()
+        await viewModel.load()
+
+        let saved = await viewModel.setPIN("4821", confirmation: "4821", for: "p1")
+
+        XCTAssertTrue(saved)
+        XCTAssertTrue(viewModel.rows[0].isProtected)
+        let isUnlocked = await access.isUnlocked("p1")
+        XCTAssertTrue(isUnlocked, "PIN'i belirleyen kişi bu oturumda tekrar kilitlenmemeli")
+        XCTAssertNil(viewModel.pinErrorMessage)
+    }
+
+    func test_setPIN_rejectsMismatchAndNonNumericInputWithoutStoring() async {
+        playlists.storage = [makePlaylist(id: "p1", name: "Ev", isActive: true)]
+        let viewModel = makeViewModel()
+        await viewModel.load()
+
+        let mismatched = await viewModel.setPIN("4821", confirmation: "4822", for: "p1")
+        XCTAssertFalse(mismatched)
+        XCTAssertNotNil(viewModel.pinErrorMessage)
+
+        let letters = await viewModel.setPIN("12ab", confirmation: "12ab", for: "p1")
+        XCTAssertFalse(letters)
+
+        let isProtected = await access.isProtected("p1")
+        XCTAssertFalse(isProtected, "Geçersiz giriş kilit oluşturmamalı")
+    }
+
+    func test_removePIN_requiresCurrentPIN() async throws {
+        playlists.storage = [makePlaylist(id: "p1", name: "Ev", isActive: true)]
+        try await access.configure("p1", pin: "4821")
+        let viewModel = makeViewModel()
+        await viewModel.load()
+        XCTAssertTrue(viewModel.rows[0].isProtected)
+
+        let wrong = await viewModel.removePIN(currentPIN: "0000", for: "p1")
+        XCTAssertFalse(wrong)
+        XCTAssertEqual(viewModel.pinErrorMessage, "Liste PIN'i hatalı.")
+        var isProtected = await access.isProtected("p1")
+        XCTAssertTrue(isProtected)
+
+        let removed = await viewModel.removePIN(currentPIN: "4821", for: "p1")
+        XCTAssertTrue(removed)
+        isProtected = await access.isProtected("p1")
+        XCTAssertFalse(isProtected)
+        XCTAssertFalse(viewModel.rows[0].isProtected)
     }
 
     // MARK: - Yardımcılar

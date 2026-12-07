@@ -46,8 +46,6 @@ public struct HomeScreen: View {
 
     @StateObject private var viewModel: HomeViewModel
     @EnvironmentObject private var router: AppRouter
-    /// Bayi adı ve vurgu rengi başlıktan okunuyor.
-    @EnvironmentObject private var theme: ThemeController
 
     public init(dependencies: HomeDependencies) {
         _viewModel = StateObject(wrappedValue: HomeViewModel(dependencies: dependencies))
@@ -62,10 +60,7 @@ public struct HomeScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                HomeNavigationBrand(
-                    name: theme.resellerName ?? "Octopus",
-                    logoURL: theme.logoURL
-                )
+                HomeNavigationBrand()
             }
         }
         // Ekrana her dönüşte tazelenir: kullanıcı bir bölüm izleyip
@@ -106,8 +101,6 @@ public struct HomeScreen: View {
                 HomeHeaderView(
                     account: displayedAccount,
                     greeting: viewModel.greeting,
-                    brandName: theme.resellerName ?? "Octopus",
-                    brandLogoURL: theme.logoURL,
                     onWatchLive: { router.switchTab(to: .live) },
                     onExplore: { router.switchTab(to: .movies) }
                 )

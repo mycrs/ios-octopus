@@ -10,7 +10,11 @@ final class ReviewJourneyTests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         try IPadFullScreenAppsPreflight.configureIfNeeded(in: self)
         app = XCUIApplication()
-        app.launchArguments = ["-language.selection", "english"]
+        // Kullanıcının Ayarlar > Oynatıcı'dan kapatabildiği otomatik gizleme
+        // burada da kapalıdır: denetim dokunuşları 3,5 sn zamanlayıcıyla
+        // yarışmaz. Varsayılan (açık) davranış birim testlerinde doğrulanır.
+        app.launchArguments = ["-language.selection", "english",
+                               "-playback.autoHidesControls", "NO"]
         app.launch()
     }
 

@@ -135,12 +135,6 @@ extension SettingsScreen {
         }
     }
 
-    var supportSection: some View {
-        section("Destek") {
-            ContactLinksView(contact: contact)
-        }
-    }
-
     func section<Content: View>(
         _ title: String,
         @ViewBuilder content: () -> Content

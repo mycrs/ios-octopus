@@ -61,7 +61,7 @@
 
 	<!-- Yerel ağdaki (multicast/UDP) yayınlar için. -->
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Yerel ağdaki yayınlara erişmek için kullanılır.</string>
+	<string>Octopus yerel ağa yalnızca ev ağındaki bir medya sunucusundan liste veya yayın eklediğinde bağlanır.</string>
 
 	<!-- Oynatıcı yatay moda döner; liste ekranları dikey kalır. -->
 	<key>UISupportedInterfaceOrientations</key>

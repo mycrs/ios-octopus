@@ -157,7 +157,7 @@ private struct PresentationProbe: View {
 
     var body: some View {
         // These are the same deferred environment reads used by busy forms and Settings.
-        Text(theme.resellerName ?? "Presentation probe")
+        Text(theme.selection.rawValue)
             .onAppear { onObservation(snapshot) }
             .onChange(of: snapshot) { onObservation($0) }
     }

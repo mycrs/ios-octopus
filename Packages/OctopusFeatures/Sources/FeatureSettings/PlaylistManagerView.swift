@@ -10,6 +10,7 @@ public struct PlaylistManagerView: View {
     @EnvironmentObject private var router: AppRouter
     @State private var pendingDeletion: PlaylistManagerViewModel.Row?
     @State private var playlistPIN = ""
+    @State private var pinSheet: PlaylistPINSheet.Mode?
 
     public init(dependencies: SettingsDependencies) {
         _viewModel = StateObject(wrappedValue: PlaylistManagerViewModel(dependencies: dependencies))
@@ -76,6 +77,9 @@ public struct PlaylistManagerView: View {
         } message: {
             Text("Bu kaynağı kullanmak için belirlenen PIN'i girin.")
         }
+        .sheet(item: $pinSheet) { mode in
+            PlaylistPINSheet(mode: mode, viewModel: viewModel)
+        }
     }
 
     @ViewBuilder
@@ -86,7 +90,7 @@ public struct PlaylistManagerView: View {
             EmptyStateView(
                 icon: "antenna.radiowaves.left.and.right",
                 title: "Kaynak yok",
-                message: "Xtream hesabını veya M3U bağlantını ekleyerek başla.",
+                message: "Xtream hesabını, M3U bağlantını veya M3U dosyanı ekleyerek başla.",
                 actionTitle: "Kaynak ekle",
                 action: { router.present(.addPlaylist) }
             )
@@ -108,88 +112,13 @@ public struct PlaylistManagerView: View {
                         isSyncing: viewModel.syncingID == row.id,
                         onActivate: { Task { await viewModel.activate(row.id) } },
                         onResync: { Task { await viewModel.resync(row.id) } },
-                        onDelete: { pendingDeletion = row }
+                        onDelete: { pendingDeletion = row },
+                        onSetPIN: { pinSheet = .set(row.id, name: row.name) },
+                        onRemovePIN: { pinSheet = .remove(row.id, name: row.name) }
                     )
                 }
             }
             .padding(Theme.Spacing.lg)
         }
-    }
-}
-
-/// Tek kaynak satırı.
-private struct PlaylistRowView: View {
-
-    let row: PlaylistManagerViewModel.Row
-    let isSyncing: Bool
-    let onActivate: () -> Void
-    let onResync: () -> Void
-    let onDelete: () -> Void
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-            HStack(spacing: Theme.Spacing.sm) {
-                if row.isActive {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundColor(Theme.Palette.accent)
-                        .accessibilityLabel("Aktif kaynak")
-                }
-
-                if row.isProtected {
-                    Image(systemName: "lock.fill")
-                        .foregroundColor(Theme.Palette.textSecondary)
-                        .accessibilityLabel("PIN korumalı")
-                }
-
-                VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
-                    Text(row.name)
-                        .font(Theme.Typography.rowTitle)
-                        .foregroundColor(Theme.Palette.textPrimary)
-                    Text(AppLocalization.localized(row.detail, locale: locale))
-                        .font(Theme.Typography.caption)
-                        .foregroundColor(Theme.Palette.textSecondary)
-                }
-
-                Spacer(minLength: 0)
-
-                if isSyncing {
-                    ProgressView().tint(Theme.Palette.accent)
-                }
-            }
-
-            if let lastSyncedText = row.lastSyncedText {
-                Text(AppLocalization.localized(lastSyncedText, locale: locale))
-                    .font(Theme.Typography.caption)
-                    .foregroundColor(Theme.Palette.textTertiary)
-            }
-
-            HStack(spacing: Theme.Spacing.md) {
-                if !row.isActive {
-                    Button("Bunu kullan", action: onActivate)
-                        .buttonStyle(.bordered)
-                        .tint(Theme.Palette.accent)
-                }
-                Button("Yenile", action: onResync)
-                    .buttonStyle(.bordered)
-                    .tint(Theme.Palette.textSecondary)
-                Spacer(minLength: 0)
-                Button("Sil", role: .destructive, action: onDelete)
-                    .buttonStyle(.bordered)
-                    .tint(Theme.Palette.error)
-            }
-            .disabled(isSyncing)
-            .font(Theme.Typography.caption)
-        }
-        .padding(Theme.Spacing.lg)
-        .background(Theme.Palette.surface)
-        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
-                .strokeBorder(
-                    row.isActive ? Theme.Palette.accent.opacity(0.5) : Color.clear,
-                    lineWidth: 1
-                )
-        )
     }
 }

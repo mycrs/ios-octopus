@@ -81,11 +81,21 @@ public final class PlaybackPreferences: ObservableObject {
         didSet { store.set(useFallbackEngine, forKey: Keys.useFallbackEngine) }
     }
 
+    /// Oynatma sürerken denetimler bir süre dokunulmayınca gizlensin mi?
+    ///
+    /// Kapalıyken denetimler kullanıcı videoya dokunup kapatana kadar
+    /// ekranda kalır. VoiceOver veya Anahtar Denetimi açıkken oynatıcı bu
+    /// ayardan bağımsız olarak denetimleri gizlemez.
+    @Published public var autoHidesControls: Bool {
+        didSet { store.set(autoHidesControls, forKey: Keys.autoHidesControls) }
+    }
+
     private enum Keys {
         static let videoFit = "playback.videoFit"
         static let liveBuffer = "playback.liveBuffer"
         static let autoReconnect = "playback.autoReconnect"
         static let useFallbackEngine = "playback.useFallbackEngine"
+        static let autoHidesControls = "playback.autoHidesControls"
         static let fallbackSources = "playback.fallbackSources"
     }
 
@@ -168,5 +178,9 @@ public final class PlaybackPreferences: ObservableObject {
         // **açık** olmalı.
         self.autoReconnect = store.object(forKey: Keys.autoReconnect) as? Bool ?? true
         self.useFallbackEngine = store.object(forKey: Keys.useFallbackEngine) as? Bool ?? true
+        // `bool(forKey:)` "YES"/"NO" metin değerlerini de okur; kayıt yoksa açık.
+        self.autoHidesControls = store.object(forKey: Keys.autoHidesControls) == nil
+            ? true
+            : store.bool(forKey: Keys.autoHidesControls)
     }
 }

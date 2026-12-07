@@ -1,1 +1,1 @@
-"NSLocalNetworkUsageDescription" = "Yerel ağdaki yayınlara erişmek için kullanılır.";
+"NSLocalNetworkUsageDescription" = "Octopus yerel ağa yalnızca ev ağındaki bir medya sunucusundan liste veya yayın eklediğinde bağlanır.";

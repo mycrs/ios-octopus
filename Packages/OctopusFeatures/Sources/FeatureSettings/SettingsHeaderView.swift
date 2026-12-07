@@ -4,8 +4,6 @@ import OctopusDesignSystem
 /// Marka kimliğini kaybetmeden ayarlara sakin bir giriş yüzeyi verir.
 struct SettingsHeaderView: View {
 
-    let name: String
-    let logoURL: URL?
     @Environment(\.brandColor) private var brandColor
 
     var body: some View {
@@ -13,7 +11,7 @@ struct SettingsHeaderView: View {
             logo
 
             VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                Text(name)
+                Text(verbatim: "Octopus")
                     .font(.headline.weight(.semibold))
                     .foregroundColor(Theme.Palette.textPrimary)
                     .lineLimit(1)
@@ -35,16 +33,8 @@ struct SettingsHeaderView: View {
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder
     private var logo: some View {
-        if let logoURL {
-            RemoteImageView(url: logoURL, contentMode: .fit, targetWidth: 112) {
-                DefaultBrandLogoView()
-            }
+        DefaultBrandLogoView()
             .frame(width: 56, height: 56)
-        } else {
-            DefaultBrandLogoView()
-                .frame(width: 56, height: 56)
-        }
     }
 }

@@ -45,8 +45,8 @@ public actor KeychainPlaylistAccessControl: PlaylistAccessControlling {
             try? secrets.delete(for: saltKey(playlistID))
             throw PlaylistAccessError.storageFailure
         }
-        // Kurulumu webde yapan kişi ile uygulamayı açan kişi aynı varsayılmaz.
-        // Kod çözüldükten sonra PIN mutlaka uygulamada yeniden sorulur.
+        // Yeni PIN kilitli başlar. Arayüzde PIN'i belirleyen kişi aynı oturumu
+        // açık tutmak isterse bunu açıkça `unlock` ile yapar.
         unlockedIDs.remove(playlistID)
     }
 

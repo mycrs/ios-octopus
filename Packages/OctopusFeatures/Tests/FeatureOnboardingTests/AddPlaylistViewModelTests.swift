@@ -8,23 +8,23 @@ final class AddPlaylistViewModelTests: XCTestCase {
 
     private var playlists: SpyPlaylistRepository!
     private var validator: StubValidator!
-    private var activation: StubActivation!
+    private var localFiles: StubLocalFiles!
     private var sync: SpySync!
 
     override func setUp() async throws {
         playlists = SpyPlaylistRepository()
         validator = StubValidator()
-        activation = StubActivation()
+        localFiles = StubLocalFiles()
         sync = SpySync()
     }
 
-    private func makeViewModel() -> AddPlaylistViewModel {
+    private func makeViewModel(withFileImport: Bool = true) -> AddPlaylistViewModel {
         AddPlaylistViewModel(
             dependencies: OnboardingDependencies(
                 playlists: playlists,
                 validator: validator,
-                activation: activation,
-                sync: sync
+                sync: sync,
+                localFiles: withFileImport ? localFiles : nil
             ),
             makeID: { "p1" },
             now: { Date(timeIntervalSince1970: 0) },
@@ -177,55 +177,6 @@ final class AddPlaylistViewModelTests: XCTestCase {
         XCTAssertNotNil(viewModel.errorMessage, "Kullanıcı sorunu bilmeli")
     }
 
-    // MARK: - Aktivasyon kodu ile giriş
-
-    func test_activationCode_resolvesCredentialsFromPanel() async {
-        // Kullanıcı sunucu adresi veya parola girmiyor; panel çözüyor.
-        activation.result = .success(
-            ActivationResult(
-                kind: .xtream(
-                    host: URL(string: "http://panel.example.com")!,
-                    username: "cozulmus_kullanici"
-                ),
-                password: "cozulmus_parola",
-                displayName: "Bayi Listesi",
-                customerName: "Ali Veli"
-            )
-        )
-
-        let viewModel = makeViewModel()
-        viewModel.sourceKind = .activationCode
-        viewModel.activationCode = "abc-123"
-
-        await viewModel.submit()
-
-        XCTAssertEqual(activation.receivedCodes, ["abc-123"])
-        XCTAssertEqual(playlists.addedPlaylists.first?.name, "Bayi Listesi")
-        XCTAssertEqual(playlists.addedPasswords.first, "cozulmus_parola")
-        XCTAssertEqual(viewModel.customerName, "Ali Veli")
-        XCTAssertEqual(viewModel.step, .done)
-    }
-
-    func test_activationCode_isStillValidatedAgainstServer() async {
-        // Panel bilgileri doğru olsa bile yayın sunucusuna gerçekten
-        // bağlanılabildiği kanıtlanmalı.
-        activation.result = .success(
-            ActivationResult(
-                kind: .m3u(url: URL(string: "http://liste.example.com/p.m3u")!),
-                password: nil,
-                displayName: "Liste"
-            )
-        )
-
-        let viewModel = makeViewModel()
-        viewModel.sourceKind = .activationCode
-        viewModel.activationCode = "ABC-123"
-
-        await viewModel.submit()
-
-        XCTAssertEqual(validator.callCount, 1, "Kod ile girişte de sunucu doğrulanmalı")
-    }
-
     func test_validatedSubscriptionIsStoredEvenWhenInitialSyncFails() async {
         let deadline = Date(timeIntervalSince1970: 2_000_000_000)
         validator.result = .success(ProviderAccount(
@@ -287,98 +238,68 @@ final class AddPlaylistViewModelTests: XCTestCase {
         XCTAssertNotNil(model.errorMessage)
     }
 
-    func test_repeatedSubmitWhileRedeemingUsesCodeOnlyOnce() async {
-        let started = expectation(description: "Code redemption started")
-        var resume: CheckedContinuation<Void, Never>?
-        activation.onRedeem = {
-            await withCheckedContinuation { continuation in
-                resume = continuation
-                started.fulfill()
-            }
-        }
-        activation.result = .success(ActivationResult(
-            kind: .m3u(url: URL(string: "https://example.com/list.m3u")!),
-            password: nil, displayName: "Test"
-        ))
-        let model = makeViewModel()
-        model.sourceKind = .activationCode
-        model.activationCode = "TEST-1234"
-        let first = Task { await model.submit() }
-        await fulfillment(of: [started], timeout: 2)
+    // MARK: - Dosyalar uygulamasından M3U
 
-        await model.submit()
-        XCTAssertEqual(activation.receivedCodes.count, 1)
-        resume?.resume()
-        await first.value
-
-        XCTAssertEqual(playlists.addedPlaylists.count, 1)
-        XCTAssertEqual(sync.syncedIDs.count, 1)
+    func test_fileOption_isOfferedOnlyWhenImporterIsAvailable() {
+        XCTAssertEqual(makeViewModel().availableSourceKinds, [.xtream, .m3u, .file])
+        XCTAssertEqual(makeViewModel(withFileImport: false).availableSourceKinds, [.xtream, .m3u])
     }
 
-    func test_protectedActivationConfiguresPlaylistPIN() async {
-        activation.result = .success(
-            ActivationResult(
-                kind: .m3u(url: URL(string: "http://liste.example.com/p.m3u")!),
-                password: nil,
-                displayName: "Korumalı Liste",
-                isProtected: true,
-                playlistPIN: "4821"
-            )
-        )
-        var activatedPIN: String?
-        let dependencies = OnboardingDependencies(
-            playlists: playlists,
-            validator: validator,
-            activation: activation,
-            sync: sync,
-            activatePlaylist: { id, pin in
-                activatedPIN = pin
-                try await self.playlists.setActive(id: id)
-            }
-        )
-        let viewModel = AddPlaylistViewModel(
-            dependencies: dependencies,
-            makeID: { "p1" },
-            completionDelayNanoseconds: 0
-        )
-        viewModel.sourceKind = .activationCode
-        viewModel.activationCode = "1234"
-
-        await viewModel.submit()
-
-        XCTAssertEqual(activatedPIN, "4821")
-        XCTAssertEqual(playlists.activatedIDs, ["p1"])
-    }
-
-    func test_activationFailure_showsActionableMessage() async {
-        // Süresi dolmuş kod için "tekrar dene" demek yanlış olur.
-        activation.result = .failure(ActivationError.expired)
-
+    func test_fileSource_requiresASelectedFile() {
         let viewModel = makeViewModel()
-        viewModel.sourceKind = .activationCode
-        viewModel.activationCode = "ABC-123"
-
-        await viewModel.submit()
-
-        XCTAssertEqual(viewModel.step, .form)
-        XCTAssertTrue(playlists.addedPlaylists.isEmpty)
-        let message = viewModel.errorMessage ?? ""
-        XCTAssertTrue(message.contains("süresi dolmuş"), "Beklenen mesaj gelmedi: \(message)")
-        XCTAssertTrue(
-            message.contains("hizmet sağlayıcın"),
-            "Kullanıcı ne yapacağını bilmeli: \(message)"
-        )
-    }
-
-    func test_activationCode_requiresMinimumLength() {
-        let viewModel = makeViewModel()
-        viewModel.sourceKind = .activationCode
-
-        viewModel.activationCode = "AB"
+        viewModel.sourceKind = .file
         XCTAssertFalse(viewModel.canSubmit)
 
-        viewModel.activationCode = "ABC-123"
+        viewModel.selectFile(URL(fileURLWithPath: "/tmp/Ev Listesi.m3u"))
+
         XCTAssertTrue(viewModel.canSubmit)
+        XCTAssertEqual(viewModel.selectedFileName, "Ev Listesi.m3u")
+        XCTAssertEqual(viewModel.name, "Ev Listesi", "Boş ad dosya adından doldurulmalı")
+    }
+
+    func test_fileSource_importsValidatesAndSavesLocalPlaylist() async {
+        let viewModel = makeViewModel()
+        viewModel.sourceKind = .file
+        viewModel.selectFile(URL(fileURLWithPath: "/tmp/liste.m3u8"))
+
+        await viewModel.submit()
+
+        XCTAssertEqual(localFiles.importedSources.map(\.lastPathComponent), ["liste.m3u8"])
+        XCTAssertEqual(validator.callCount, 1, "Kopyalanan dosya kaydetmeden önce okunabilmeli")
+        XCTAssertEqual(playlists.addedPlaylists.first?.kind, .m3uLocalFile(fileName: "imported-1.m3u"))
+        XCTAssertNil(playlists.addedPasswords.first ?? nil, "Yerel liste parola taşımaz")
+        XCTAssertEqual(playlists.activatedIDs, ["p1"])
+        XCTAssertEqual(sync.syncedIDs, ["p1"])
+        XCTAssertTrue(localFiles.removedNames.isEmpty)
+        XCTAssertEqual(viewModel.step, .done)
+    }
+
+    func test_unreadableFile_isDiscardedAndNotSaved() async {
+        validator.result = .failure(AppError.invalidResponse(reason: "M3U değil"))
+        let viewModel = makeViewModel()
+        viewModel.sourceKind = .file
+        viewModel.selectFile(URL(fileURLWithPath: "/tmp/not-a-playlist.txt"))
+
+        await viewModel.submit()
+
+        XCTAssertTrue(playlists.addedPlaylists.isEmpty)
+        XCTAssertEqual(localFiles.removedNames, ["imported-1.m3u"], "Reddedilen kopya uygulamada kalmamalı")
+        XCTAssertEqual(viewModel.step, .form)
+        XCTAssertNotNil(viewModel.errorMessage)
+    }
+
+    func test_failedFileCopy_showsErrorWithoutValidation() async {
+        localFiles.importError = AppError.storage(reason: "izin yok")
+        let viewModel = makeViewModel()
+        viewModel.sourceKind = .file
+        viewModel.selectFile(URL(fileURLWithPath: "/tmp/liste.m3u"))
+
+        await viewModel.submit()
+
+        XCTAssertEqual(validator.callCount, 0)
+        XCTAssertTrue(playlists.addedPlaylists.isEmpty)
+        XCTAssertEqual(viewModel.step, .form)
+        XCTAssertNotNil(viewModel.errorMessage)
     }
 
     // MARK: - Ad üretimi
@@ -450,16 +371,20 @@ private final class StubValidator: PlaylistValidating, @unchecked Sendable {
     }
 }
 
-private final class StubActivation: ActivationRedeeming, @unchecked Sendable {
+private final class StubLocalFiles: LocalPlaylistImporting, @unchecked Sendable {
 
-    var result: Result<ActivationResult, Error> = .failure(ActivationError.notFound)
-    private(set) var receivedCodes: [String] = []
-    var onRedeem: (@MainActor () async -> Void)?
+    var importError: Error?
+    private(set) var importedSources: [URL] = []
+    private(set) var removedNames: [String] = []
 
-    func redeem(code: String) async throws -> ActivationResult {
-        receivedCodes.append(code)
-        await onRedeem?()
-        return try result.get()
+    func importPlaylist(from source: URL) async throws -> String {
+        importedSources.append(source)
+        if let importError { throw importError }
+        return "imported-\(importedSources.count).m3u"
+    }
+
+    func removeImportedPlaylist(named fileName: String) async {
+        removedNames.append(fileName)
     }
 }
 

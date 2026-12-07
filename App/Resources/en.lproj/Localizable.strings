@@ -71,11 +71,9 @@
 "Kuruluma başla" = "Start setup";
 "GÜVENLİ KURULUM" = "SECURE SETUP";
 "Kaynak ekle" = "Add source";
-"Aboneliğinin bilgilerini gir. Kaydetmeden önce bağlantı sınanır." = "Enter your subscription details. The connection is checked before saving.";
 "Kod" = "Code";
 "Xtream" = "Xtream";
 "M3U" = "M3U";
-"Aktivasyon kodu" = "Activation code";
 "Sunucu adresi" = "Server address";
 "Kullanıcı adı" = "Username";
 "kullanıcı adın" = "your username";
@@ -85,11 +83,6 @@
 "EPG bağlantısı" = "EPG link";
 "Kaynak adı" = "Source name";
 "isteğe bağlı" = "optional";
-"Kodun doğrulandığında hesabın otomatik olarak hazırlanır." = "Your account is prepared automatically once your code is verified.";
-"Tek kodla hazır" = "Ready with one code";
-"Kodun yok mu? Kurulum rehberine bak" = "Don't have a code? See the setup guide";
-"Hesabın otomatik ve güvenli şekilde hazırlanır." = "Your account is set up automatically and securely.";
-"Kodu doğrula" = "Verify code";
 "Kaydet ve içeriği getir" = "Save and load content";
 "BAĞLANTI KURULUYOR" = "CONNECTING";
 "İÇERİKLER HAZIRLANIYOR" = "PREPARING CONTENT";
@@ -113,14 +106,8 @@
 "İçeriklerin hazır. İzlemeye başlayabilirsin." = "Your content is ready. Start watching anytime.";
 
 /* Provider connection */
-"Markanı bağla" = "Connect your provider";
-"Hizmet sağlayıcından aldığın kodu veya bağlantıyı yapıştır. " = "Paste the code or link from your provider. ";
-"Logo, renk ve bağlantı bilgilerin otomatik ayarlanır." = "Your logo, colors and connection details are set automatically.";
-"Örn. 8811" = "E.g. 8811";
 "Bağlantı kontrol ediliyor" = "Checking connection";
 "Bilgiler doğrulanamadı. Sağlayıcından aldığın bilgiyi kontrol et." = "We couldn't verify the details. Check the information from your provider.";
-"Markan hazır" = "Your provider is ready";
-"Marka bağlantısını kaldır" = "Remove provider connection";
 
 /* Home */
 "Günaydın" = "Good morning";
@@ -321,14 +308,6 @@
 "Kapalı" = "Off";
 
 /* Notifications and service gates */
-"YENİ BİLDİRİM" = "NEW NOTIFICATION";
-"Duyuruyu kapat" = "Dismiss notification";
-"Kısa bir bakımdayız" = "We'll be back shortly";
-"Servis kısa süre içinde tekrar açılacak." = "The service will be available again shortly.";
-"iPhone sürümü henüz açık değil" = "The iPhone version is not available yet";
-"Hizmet sağlayıcın bu uygulamayı iOS için henüz etkinleştirmedi. " = "Your provider has not enabled this app for iOS yet. ";
-"Etkinleştirildiğinde buradan girebileceksin." = "You'll be able to sign in here once it is enabled.";
-"Site" = "Website";
 
 /* Errors and confirmations */
 "Bağlantı yok" = "No connection";
@@ -343,19 +322,11 @@
 "Veriler cihaza yazılamadı. Depolama alanın dolu olabilir." = "Data could not be saved to the device. Your storage may be full.";
 "Aradığın içerik artık bu kaynakta yok." = "The content you're looking for is no longer in this source.";
 "Bağlantı geçersiz. Örnek: http://example.com/liste.m3u" = "Invalid link. Example: http://example.com/list.m3u";
-"Sunucu adresi geçersiz. Örnek: panel.example.com:8080" = "Invalid server address. Example: panel.example.com:8080";
+"Sunucu adresi geçersiz. Örnek: example.com:8080" = "Invalid server address. Example: example.com:8080";
 "Bilgiler doğrulanamadı. Girdiğini kontrol edip tekrar dene." = "The details could not be verified. Check your entry and try again.";
-"Bağlantı hazırlanamadı. Hizmet sağlayıcınla iletişime geç." = "The connection could not be prepared. Contact your provider.";
 "Bağlantı kurulamadı. Bilgilerini kontrol et veya hizmet sağlayıcınla iletişime geç." = "Could not connect. Check your details or contact your provider.";
 "Kullanıcı adını gir." = "Enter your username.";
 "Parolayı gir." = "Enter your password.";
-"Çok fazla deneme yapıldı. Bir süre bekleyip tekrar dene." = "Too many attempts. Wait a while and try again.";
-"Sunucu şu an yoğun. Birkaç dakika sonra tekrar dene." = "The server is busy. Try again in a few minutes.";
-"Kod doğrulanamadı. Kodu kontrol edip tekrar dene." = "We couldn't verify that code. Check it and try again.";
-"Kod doğrulanamadı. Tekrar dene." = "The code could not be verified. Try again.";
-"Bu kod bulunamadı. Kodu kontrol et veya hizmet sağlayıcınla iletişime geç." = "This code was not found. Check it or contact your provider.";
-"Bu kod daha önce kullanılmış. Yeni kod için hizmet sağlayıcınla iletişime geç." = "This code has already been used. Contact your provider for a new code.";
-"Bu kodun süresi dolmuş. Yeni kod için hizmet sağlayıcınla iletişime geç." = "This code has expired. Contact your provider for a new code.";
 "PIN 4-8 haneli olmalı ve yalnızca rakam içermeli." = "The PIN must contain 4–8 digits.";
 "PIN hatalı." = "Incorrect PIN.";
 "PIN kaydedildi. İçerik koruması bu oturum için açıldı." = "PIN saved. Content protection is unlocked for this session.";
@@ -390,14 +361,12 @@
 "Liste kilitli" = "Playlist locked";
 "İçerik kaynağı" = "Content source";
 "Bu kaynak için belirlenen 4 haneli PIN'i girin." = "Enter the 4-digit PIN set for this source.";
-"Hızlı kurulumda belirlenen 4 haneli PIN'i gir." = "Enter the 4-digit PIN set for this source.";
 "4 haneli PIN" = "4-digit PIN";
 "Listeyi aç" = "Unlock playlist";
 "Başka kaynak kullan" = "Use another source";
 "Liste PIN'i hatalı." = "Incorrect playlist PIN.";
 "PIN korumalı" = "PIN protected";
 "Bu kaynağı kullanmak için belirlenen PIN'i girin." = "Enter the PIN set for this source to continue.";
-"Bu kaynağı kullanmak için hızlı kurulumda belirlenen PIN'i gir." = "Enter the PIN set for this source to continue.";
 
 /* Accessibility and loading */
 "Saat" = "Time";
@@ -459,7 +428,6 @@
 "Henüz hazır değil" = "Not ready yet";
 "Xtream hesabı" = "Xtream account";
 "Yerel M3U dosyası" = "Local M3U file";
-"Aktivasyon kaynağı" = "Activation source";
 "Oynatma yok" = "No playback";
 "Tamponlanıyor" = "Buffering";
 "Duraklatıldı" = "Paused";
@@ -514,3 +482,31 @@
 "Bu kaynağın erişimini hizmet sağlayıcınla kontrol et. Yenilediysen tekrar kontrol edebilir veya başka bir kaynak kullanabilirsin." = "Check access to this source with your provider. If you renewed it, check again or use another source.";
 "Aboneliği tekrar kontrol et" = "Check subscription again";
 "Bu kaynağın aboneliği kullanılamıyor. Hizmet sağlayıcınla iletişime geç veya başka bir kaynak seç." = "This source's subscription is unavailable. Contact your provider or choose another source.";
+
+/* Source import and playlist PIN */
+"Dosya" = "File";
+"M3U dosyası seç" = "Choose M3U File";
+"Başka dosya seç" = "Choose Another File";
+"Dosyalar uygulamasından, iCloud Drive'dan veya bağlı bir depolama aygıtından .m3u/.m3u8 listesi seçebilirsin. Liste uygulamaya kopyalanır; kaynağı silince kopya da silinir." = "Choose an .m3u or .m3u8 playlist from the Files app, iCloud Drive, or a connected storage device. The playlist is copied into the app and removed when you delete the source.";
+"İçe aktar ve içeriği getir" = "Import and load content";
+"Kullanma iznin olan kaynağın bilgilerini gir. Kaydetmeden önce bağlantı sınanır." = "Enter the details of a source you're authorized to use. The connection is tested before saving.";
+"Dosya seçilemedi. Tekrar dene." = "The file couldn't be selected. Try again.";
+"Bir M3U dosyası seç." = "Choose an M3U file.";
+"Dosya içe aktarılamadı. Dosyanın bir M3U listesi olduğundan emin ol." = "The file couldn't be imported. Make sure it's an M3U playlist.";
+"Dosya bir M3U listesi olarak okunamadı." = "The file couldn't be read as an M3U playlist.";
+"İçe aktarılan M3U dosyası" = "Imported M3U file";
+"Xtream hesabını, M3U bağlantını veya M3U dosyanı ekleyerek başla." = "Start by adding your Xtream account, M3U link, or M3U file.";
+"Liste PIN'i belirle" = "Set Playlist PIN";
+"Liste PIN'ini kaldır" = "Remove Playlist PIN";
+"4 haneli yeni PIN" = "New 4-digit PIN";
+"Mevcut liste PIN'i" = "Current playlist PIN";
+"PIN'i tekrar gir" = "Re-enter PIN";
+"Bu liste, uygulama her açıldığında veya arka plandan döndüğünde bu PIN ile açılır. PIN cihazda güvenli olarak saklanır; unutursan kaynağı silip yeniden ekleyebilirsin." = "This playlist opens with this PIN whenever the app launches or returns from the background. The PIN is stored securely on this device; if you forget it, delete the source and add it again.";
+"Kilidi kaldırmak için listenin mevcut PIN'ini gir." = "Enter the playlist's current PIN to remove the lock.";
+"Kaldır" = "Remove";
+"Diğer eylemler" = "More Actions";
+"PIN tam 4 rakam olmalı." = "The PIN must be exactly 4 digits.";
+"PIN'ler eşleşmiyor." = "The PINs don't match.";
+"Liste PIN'i kaydedilemedi. Tekrar dene." = "The playlist PIN couldn't be saved. Try again.";
+"Denetimleri otomatik gizle" = "Auto-Hide Controls";
+"Oynatma sürerken birkaç saniye sonra gizlenir. VoiceOver açıkken her zaman görünür kalır." = "Controls hide after a few seconds during playback. They always stay visible while VoiceOver is on.";

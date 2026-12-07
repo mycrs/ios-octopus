@@ -11,19 +11,38 @@ public actor GRDBPlaylistRepository: PlaylistRepository {
 
     private let database: AppDatabase
     private let secrets: SecretStore
+    private let localFiles: LocalPlaylistImporting
 
-    public init(database: AppDatabase, secrets: SecretStore) {
+    public init(
+        database: AppDatabase,
+        secrets: SecretStore,
+        localFiles: LocalPlaylistImporting = LocalPlaylistFileStore()
+    ) {
         self.database = database
         self.secrets = secrets
+        self.localFiles = localFiles
     }
 
     // MARK: - Okuma
 
+    /// Okunamayan tek bir satır bütün kaynak listesini kullanılamaz kılmaz.
+    ///
+    /// ⚠️ Eski bir sürümün yazdığı ve artık tanınmayan bir tür (ör. hiç
+    /// desteklenmemiş kod tabanlı kaynak) listeyi atmak yerine loglanıp atlanır;
+    /// kullanıcının diğer kaynakları, favorileri ve geçmişi erişilebilir kalır.
+    /// Tekil okumalar (`playlist(id:)`, `activePlaylist()`) hatayı yine fırlatır.
     public func all() async throws -> [Playlist] {
         let records = try await database.read { db in
             try PlaylistRecord.order(Column("createdAt").desc).fetchAll(db)
         }
-        return try records.map { try $0.toDomain() }
+        return records.compactMap { record in
+            do {
+                return try record.toDomain()
+            } catch {
+                Log.database.error("Okunamayan kaynak satırı atlandı: \(record.kindType, privacy: .public)")
+                return nil
+            }
+        }
     }
 
     public func playlist(id: Playlist.ID) async throws -> Playlist? {
@@ -119,11 +138,19 @@ public actor GRDBPlaylistRepository: PlaylistRepository {
     /// Favoriler ve izleme ilerlemesi **bilinçli olarak korunur** —
     /// kullanıcı kaynağı yeniden eklerse verisi yerinde bulunur.
     public func delete(id: Playlist.ID) async throws {
-        try await database.write { db in
+        let importedFileName = try await database.write { db -> String? in
+            let record = try PlaylistRecord.fetchOne(db, key: id.value)
             _ = try PlaylistRecord.deleteOne(db, key: id.value)
+            return record?.kindType == PlaylistRecord.KindType.m3uLocalFile.rawValue
+                ? record?.fileName
+                : nil
         }
         // Parola artık sahipsiz; Keychain'de bırakılmaz.
         try? secrets.delete(for: "playlist.\(id.value)")
+        // İçe aktarılmış liste kopyası da kaynakla birlikte gider.
+        if let importedFileName {
+            await localFiles.removeImportedPlaylist(named: importedFileName)
+        }
     }
 
     // MARK: - Yardımcılar

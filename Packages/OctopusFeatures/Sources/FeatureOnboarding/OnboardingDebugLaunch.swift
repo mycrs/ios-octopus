@@ -6,7 +6,7 @@ enum OnboardingDebugLaunch {
     private static let arguments = ProcessInfo.processInfo.arguments
 
     static var opensForm: Bool {
-        arguments.contains("-startupOnboardingActivation")
+        arguments.contains("-startupOnboardingForm")
             || arguments.contains("-startupOnboardingLoading")
     }
 

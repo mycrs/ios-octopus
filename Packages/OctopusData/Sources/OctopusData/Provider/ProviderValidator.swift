@@ -82,8 +82,6 @@ public struct ProviderValidator: PlaylistValidating {
                 httpClient: LocalFileClient()
             )
 
-        case .activationCode:
-            throw AppError.unknown(reason: "Aktivasyon kodu desteği Faz 4'te eklenecek")
         case .sampleLibrary:
             return SampleLibraryContentProvider(playlistID: playlist.id)
         }

@@ -7,7 +7,6 @@ struct SyncProgressIndicator: View {
     let isFinished: Bool
     let isPulsing: Bool
     let reduceMotion: Bool
-    let logoURL: URL?
 
     @Environment(\.brandColor) private var brandColor
 
@@ -30,7 +29,7 @@ struct SyncProgressIndicator: View {
                 .fill(Theme.Palette.background.opacity(0.92))
                 .frame(width: 78, height: 78)
                 .overlay {
-                    OnboardingBrandLogo(logoURL: logoURL, size: 62)
+                    OnboardingBrandLogo(size: 62)
                 }
                 .overlay {
                     RoundedRectangle(cornerRadius: 22, style: .continuous)

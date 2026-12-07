@@ -22,7 +22,6 @@ public struct GRDBSourceHealthReader: SourceHealthReading {
             case .xtream: kind = .xtream
             case .m3u: kind = .m3u
             case .m3uLocalFile: kind = .localFile
-            case .activationCode: kind = .activation
             case .sampleLibrary: kind = .sampleLibrary
             }
             let arguments: StatementArguments = [playlistID.value]

@@ -11,47 +11,34 @@ import OctopusDesignSystem   // AppError.userMessage sunum uzantısı
 public final class AddPlaylistViewModel: ObservableObject {
 
     public enum SourceKind: String, CaseIterable, Identifiable, Sendable {
-        /// ⚠️ Sıra ekrandaki seçicinin sırasıdır (`allCases`): önce elle
-        /// giriş (Xtream → M3U), en sonda kod. Varsayılan seçim `xtream`
-        /// olduğundan kodun başa alınması seçiciyi ortadan başlatıyordu.
+        /// ⚠️ Sıra ekrandaki seçicinin sırasıdır (`allCases`).
         case xtream
         case m3u
-        case activationCode
+        /// Dosyalar uygulamasından seçilen M3U listesi.
+        case file
 
         public var id: String { rawValue }
 
         public var title: String {
             switch self {
-            case .activationCode: return "Kod"
             case .xtream: return "Xtream"
             case .m3u: return "M3U"
+            case .file: return "Dosya"
             }
         }
-
-        /// Panelin "elle giriş" bayrağı bu türü kapsıyor mu?
-        ///
-        /// Bayi kapattığında kullanıcı yalnızca aktivasyon koduyla
-        /// girebilir; sunucu bilgileri elden ele dolaşmasın diye.
-        var requiresManualLogin: Bool {
-            self != .activationCode
-        }
-    }
-
-    /// Panel elle girişe izin veriyor mu?
-    public var isManualLoginEnabled: Bool {
-        dependencies.isManualLoginEnabled()
     }
 
     /// Seçilebilecek kaynak türleri.
     ///
-    /// ⚠️ App Store iOS sürümünde harici bayi aktivasyon kodları / hızlı kurulum
-    /// sunulmaz (Apple Kural 3.1.1 ve 4.3). Kullanıcı doğrudan kendi Xtream
-    /// veya M3U kaynağını ekler.
+    /// Dosya içe aktarma yalnızca kopyalayıcı bağlıysa sunulur; bağlı
+    /// olmayan bir seçenek ekranda görünüp çalışmamazlık yapmamalı.
     public var availableSourceKinds: [SourceKind] {
-        [.xtream, .m3u]
+        dependencies.localFiles == nil
+            ? [.xtream, .m3u]
+            : SourceKind.allCases
     }
 
-    /// Seçili tür artık sunulmuyorsa varsayılana (.xtream) döner.
+    /// Seçili tür sunulmuyorsa varsayılana (.xtream) döner.
     public func reconcileSourceKind() {
         guard !availableSourceKinds.contains(sourceKind) else { return }
         sourceKind = .xtream
@@ -81,7 +68,11 @@ public final class AddPlaylistViewModel: ObservableObject {
     @Published public var password = ""
     @Published public var m3uURL = ""
     @Published public var epgURL = ""
-    @Published public var activationCode = ""
+    /// Dosyalar uygulamasından seçilen liste; henüz kopyalanmadı.
+    @Published public private(set) var selectedFile: URL?
+
+    /// Seçilen dosyanın kullanıcıya gösterilecek adı.
+    public var selectedFileName: String? { selectedFile?.lastPathComponent }
 
     // MARK: - Durum
 
@@ -91,15 +82,13 @@ public final class AddPlaylistViewModel: ObservableObject {
     @Published public private(set) var syncCounts = SyncContentCounts.empty
     /// Doğrulama başarılıysa hesap bilgisi (abonelik bitişi vb.).
     @Published public private(set) var account: ProviderAccount?
-    /// Kod ile girişte bayinin müşteri kaydındaki ad — karşılamada gösterilir.
-    @Published public private(set) var customerName: String?
 
     /// Kaydet butonunun etkin olup olmadığı — ağ isteği yapmadan, anında.
     public var canSubmit: Bool {
         guard !step.isBusy else { return false }
         switch sourceKind {
-        case .activationCode:
-            return activationCode.trimmed.count >= 4
+        case .file:
+            return selectedFile != nil
         case .xtream:
             return !host.trimmed.isEmpty
                 && !username.trimmed.isEmpty
@@ -133,41 +122,51 @@ public final class AddPlaylistViewModel: ObservableObject {
 
     // MARK: - Akış
 
+    /// Dosyalar uygulamasından bir liste seçildi.
+    public func selectFile(_ url: URL) {
+        selectedFile = url
+        errorMessage = nil
+        if name.trimmed.isEmpty {
+            name = url.deletingPathExtension().lastPathComponent
+        }
+    }
+
+    /// Dosya seçici hata döndürdü (izin, iptal dışı sistem hatası).
+    public func fileSelectionFailed() {
+        errorMessage = "Dosya seçilemedi. Tekrar dene."
+    }
+
     public func submit() async {
         guard !step.isBusy else { return }
         errorMessage = nil
         step = .validating
 
-        // 1. Erişim bilgilerini elde et.
-        //    Kod ile girişte bunlar panelden gelir; diğerlerinde kullanıcı yazar.
-        guard let resolved = await resolveCredentials() else {
+        // 1. Erişim bilgilerini hazırla (dosya seçildiyse uygulama alanına kopyala).
+        guard let resolved = await resolveSource() else {
             step = .form
             return
         }
-        // Doğrulama başka bir sunucuda tutabilir; liste değişebilir olmalı.
-        var playlist = resolved.0
-        let password = resolved.1
-        let playlistPIN = resolved.2
+        // Doğrulama başka bir biçimde tutabilir; liste değişebilir olmalı.
+        var playlist = resolved.playlist
+        let password = resolved.password
 
-        // 2. Sunucu doğrulaması — kaydetmeden önce.
-        //    Kod ile girişte de yapılır: panel bilgileri doğru olsa bile
-        //    yayın sunucusuna gerçekten bağlanılabildiği kanıtlanmalı.
-        step = .validating
+        // 2. Sunucu/dosya doğrulaması — kaydetmeden önce.
         do {
             account = try await dependencies.validator.validate(playlist, password: password)
         } catch {
             let validationError = AppError.wrap(error)
             // A provider's explicit subscription denial must survive M3U fallback.
             if case .subscriptionUnavailable = validationError {
+                await discardImportedFile(resolved.importedFileName)
                 step = .form
                 errorMessage = validationError.userMessage
                 return
             }
 
-            // M3U bağlantısı Xtream'e çevrilmişti ama panel kabul etmedi:
+            // M3U bağlantısı Xtream'e çevrilmişti ama sağlayıcı kabul etmedi:
             // düz M3U olarak yeniden denenir.
             //
-            // ⚠️ Bazı paneller `get.php` ile listeyi verir, `player_api.php`
+            // ⚠️ Bazı sağlayıcılar `get.php` ile listeyi verir, `player_api.php`
             // ucunu kapatır. Dönüştürmeyi tek yol saymak, çalışan bir
             // kaynağı kurulamaz hâle getiriyordu — kullanıcı "M3U
             // çalışmıyor" diyor, oysa M3U hiç denenmiyordu.
@@ -176,8 +175,11 @@ public final class AddPlaylistViewModel: ObservableObject {
                 playlist = fallback.0
                 account = fallback.1
             } else {
+                await discardImportedFile(resolved.importedFileName)
                 step = .form
-                errorMessage = validationError.userMessage
+                errorMessage = sourceKind == .file
+                    ? "Dosya bir M3U listesi olarak okunamadı."
+                    : validationError.userMessage
                 return
             }
         }
@@ -191,14 +193,14 @@ public final class AddPlaylistViewModel: ObservableObject {
         do {
             try await dependencies.playlists.add(playlist, password: password)
             do {
-                try await dependencies.activatePlaylist(playlist.id, playlistPIN)
+                try await dependencies.activatePlaylist(playlist.id)
             } catch {
-                // PIN güvenli alana yazılamadıysa erişim kapısı olmayan korumalı
-                // bir kaynak bırakma; ekleme işlemini geri al.
+                // Etkinleştirilemeyen kaynak listede yarım kalmasın.
                 try? await dependencies.playlists.delete(id: playlist.id)
                 throw error
             }
         } catch {
+            await discardImportedFile(resolved.importedFileName)
             step = .form
             errorMessage = AppError.wrap(error).userMessage
             return
@@ -274,39 +276,34 @@ public final class AddPlaylistViewModel: ObservableObject {
         return (plain.playlist, account)
     }
 
-    private func resolveCredentials() async -> (Playlist, String?, String?)? {
+    private struct ResolvedSource {
+        let playlist: Playlist
+        let password: String?
+        /// Dosya içe aktarıldıysa kopyanın adı; vazgeçilirse silinir.
+        let importedFileName: String?
+    }
+
+    private func resolveSource() async -> ResolvedSource? {
         switch sourceKind {
-
-        case .activationCode:
-            step = .validating
+        case .file:
+            guard let source = selectedFile, let localFiles = dependencies.localFiles else {
+                errorMessage = "Bir M3U dosyası seç."
+                return nil
+            }
             do {
-                let result = try await dependencies.activation.redeem(code: activationCode)
-                customerName = result.customerName
-
-                // Bayinin markası (renk, ad, logo) koddan geliyor; hemen
-                // uygulanır ki kullanıcı daha kurulum biterken kendi
-                // bayisinin rengini görsün.
-                if let branding = result.branding {
-                    dependencies.onBrandingResolved(branding)
-                }
+                let fileName = try await localFiles.importPlaylist(from: source)
+                let typedName = name.trimmed
                 let playlist = Playlist(
                     id: makeID(),
-                    name: result.displayName,
-                    kind: result.kind,
+                    name: typedName.isEmpty
+                        ? source.deletingPathExtension().lastPathComponent
+                        : typedName,
+                    kind: .m3uLocalFile(fileName: fileName),
                     createdAt: now()
                 )
-                return (
-                    playlist,
-                    result.password,
-                    result.isProtected ? result.playlistPIN : nil
-                )
-            } catch let error as ActivationError {
-                step = .form
-                errorMessage = error.userMessage
-                return nil
+                return ResolvedSource(playlist: playlist, password: nil, importedFileName: fileName)
             } catch {
-                step = .form
-                errorMessage = AppError.wrap(error).userMessage
+                errorMessage = "Dosya içe aktarılamadı. Dosyanın bir M3U listesi olduğundan emin ol."
                 return nil
             }
 
@@ -314,7 +311,7 @@ public final class AddPlaylistViewModel: ObservableObject {
             // Form doğrulaması ağa çıkmadan yapılır.
             do {
                 let resolved = try makeDraft().build(id: makeID(), createdAt: now())
-                return (resolved.0, resolved.1, nil)
+                return ResolvedSource(playlist: resolved.0, password: resolved.1, importedFileName: nil)
             } catch let error as PlaylistDraftError {
                 errorMessage = error.userMessage
                 return nil
@@ -325,9 +322,14 @@ public final class AddPlaylistViewModel: ObservableObject {
         }
     }
 
+    private func discardImportedFile(_ fileName: String?) async {
+        guard let fileName, let localFiles = dependencies.localFiles else { return }
+        await localFiles.removeImportedPlaylist(named: fileName)
+    }
+
     private func makeDraft() -> PlaylistDraft {
         switch sourceKind {
-        case .xtream, .activationCode:
+        case .xtream, .file:
             return PlaylistDraft(
                 name: name,
                 kind: .xtream(
@@ -345,37 +347,6 @@ public final class AddPlaylistViewModel: ObservableObject {
     }
 }
 
-// MARK: - Aktivasyon hata metinleri
-
-extension ActivationError {
-    /// Her durum farklı bir eylem öneriyor — "tekrar dene" ile
-    /// "bayine başvur" aynı şey değil.
-    var userMessage: String {
-        switch self {
-        case .notFound:
-            return "Bu kod bulunamadı. Kodu kontrol et veya hizmet sağlayıcınla iletişime geç."
-        case .expired:
-            return "Bu kodun süresi dolmuş. Yeni kod için hizmet sağlayıcınla iletişime geç."
-        case .alreadyUsed:
-            return "Bu kod daha önce kullanılmış. Yeni kod için hizmet sağlayıcınla iletişime geç."
-        case .tooManyAttempts:
-            return "Çok fazla deneme yapıldı. Bir süre bekleyip tekrar dene."
-        case .rateLimited:
-            return "Sunucu şu an yoğun. Birkaç dakika sonra tekrar dene."
-        case .invalidFormat:
-            // ⚠️ Eskiden "Harf, rakam ve tire kullanılır." yazıyordu —
-            // uygulamada böyle bir kural **yok** (yerel karakter süzgeci
-            // bilerek kaldırıldı, bkz. BRAIN.md § 11.1). Var olmayan bir
-            // kuralı anlatan hata, doğru kodu yazan kullanıcıyı kodunu
-            // "düzeltmeye" iterek büsbütün yanıltıyordu. Panel bu yanıtı
-            // okuyamadığı gövdeler için de döndürüyor.
-            return "Kod doğrulanamadı. Kodu kontrol edip tekrar dene."
-        case .unknown:
-            return "Kod doğrulanamadı. Tekrar dene."
-        }
-    }
-}
-
 // MARK: - Hata metinleri
 
 extension PlaylistDraftError {
@@ -385,7 +356,7 @@ extension PlaylistDraftError {
         switch self {
         case .emptyUsername: return "Kullanıcı adını gir."
         case .emptyPassword: return "Parolayı gir."
-        case .invalidHost: return "Sunucu adresi geçersiz. Örnek: panel.example.com:8080"
+        case .invalidHost: return "Sunucu adresi geçersiz. Örnek: example.com:8080"
         case .invalidURL: return "Bağlantı geçersiz. Örnek: http://example.com/liste.m3u"
         }
     }

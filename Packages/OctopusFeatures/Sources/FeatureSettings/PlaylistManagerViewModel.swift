@@ -24,6 +24,8 @@ public final class PlaylistManagerViewModel: ObservableObject {
     @Published public private(set) var syncingID: Playlist.ID?
     /// Korumalı kaynağa geçiş için PIN bekleyen kimlik.
     @Published public private(set) var pendingUnlockID: Playlist.ID?
+    /// Liste PIN'i ekranındaki doğrulama hatası (formun içinde gösterilir).
+    @Published public private(set) var pinErrorMessage: String?
 
     private let dependencies: SettingsDependencies
     private let now: () -> Date
@@ -89,6 +91,54 @@ public final class PlaylistManagerViewModel: ObservableObject {
         pendingUnlockID = nil
     }
 
+    // MARK: - Liste PIN'i
+
+    /// Kaynağa 4 haneli liste PIN'i koyar.
+    ///
+    /// PIN Keychain'de tuzlu özet olarak saklanır. PIN'i belirleyen kişi
+    /// zaten yetkili olduğundan liste bu oturumda açık kalır; uygulama arka
+    /// plana geçtiğinde kilitlenir ve tekrar açılışta PIN sorulur.
+    @discardableResult
+    public func setPIN(_ pin: String, confirmation: String, for id: Playlist.ID) async -> Bool {
+        guard let normalized = PlaylistAccessPIN.normalize(pin) else {
+            pinErrorMessage = "PIN tam 4 rakam olmalı."
+            return false
+        }
+        guard PlaylistAccessPIN.normalize(confirmation) == normalized else {
+            pinErrorMessage = "PIN'ler eşleşmiyor."
+            return false
+        }
+        do {
+            try await dependencies.playlistAccess.configure(id, pin: normalized)
+            await dependencies.playlistAccess.unlock(id, with: normalized)
+        } catch {
+            pinErrorMessage = "Liste PIN'i kaydedilemedi. Tekrar dene."
+            return false
+        }
+        pinErrorMessage = nil
+        await load()
+        await dependencies.notifyPlaylistChanged()
+        return true
+    }
+
+    /// Mevcut PIN doğrulanırsa liste kilidini kaldırır.
+    @discardableResult
+    public func removePIN(currentPIN: String, for id: Playlist.ID) async -> Bool {
+        guard await dependencies.playlistAccess.unlock(id, with: currentPIN) else {
+            pinErrorMessage = "Liste PIN'i hatalı."
+            return false
+        }
+        await dependencies.playlistAccess.remove(id)
+        pinErrorMessage = nil
+        await load()
+        await dependencies.notifyPlaylistChanged()
+        return true
+    }
+
+    public func clearPINError() {
+        pinErrorMessage = nil
+    }
+
     public func resync(_ id: Playlist.ID) async {
         guard syncingID == nil else { return }
         syncingID = id
@@ -146,10 +196,10 @@ public final class PlaylistManagerViewModel: ObservableObject {
             return username.isEmpty ? "Hesap bağlantısı" : username
         case .m3u:
             return "M3U listesi"
-        case .m3uLocalFile(let fileName):
-            return fileName
-        case .activationCode:
-            return "Aktivasyon kodu"
+        case .m3uLocalFile:
+            // Saklanan ad uygulama içi kopyanın teknik adıdır; kullanıcıya
+            // anlamlı değildir. Kaynağın adı zaten satır başlığında.
+            return "İçe aktarılan M3U dosyası"
         case .sampleLibrary:
             return "Örnek kütüphane"
         }

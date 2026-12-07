@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Bayi logosu bulunmadığında uygulamanın kendi marka işaretini gösterir.
+/// Uygulamaya gömülü Octopus marka işareti.
 public struct DefaultBrandLogoView: View {
 
     public init() {}

@@ -12,58 +12,31 @@ public struct OnboardingDependencies {
     public let playlists: PlaylistRepository
     /// Kaynağı **kaydetmeden önce** doğrular — hatalı bilgiyle kayıt oluşmasın.
     public let validator: PlaylistValidating
-    /// Bayi aktivasyon kodunu gerçek erişim bilgilerine çevirir.
-    public let activation: ActivationRedeeming
     public let sync: ContentSyncing
-    /// Kaynağı etkinleştirir ve varsa hızlı kurulum liste PIN'ini güvenli saklar.
-    public let activatePlaylist: @MainActor (Playlist.ID, String?) async throws -> Void
+    /// Kaynağı etkinleştirir.
+    public let activatePlaylist: @MainActor (Playlist.ID) async throws -> Void
+    /// Dosyalar'dan seçilen M3U'yu uygulamanın kendi alanına kopyalar.
+    /// `nil` ise dosya seçeneği formda gösterilmez.
+    public let localFiles: LocalPlaylistImporting?
     /// Açık örnek içeriği ayrı bir kaynağa kurar ve etkinleştirir.
     public let installSampleLibrary: (@MainActor () async throws -> Void)?
-
-    /// Panel elle girişe (Xtream/M3U formu) izin veriyor mu?
-    ///
-    /// ⚠️ Kapanış olarak alınıyor, düz `Bool` olarak değil: panel
-    /// yapılandırması ekran açıldıktan **sonra** gelebiliyor. Sabit bir
-    /// değer kopyalansaydı ilk açılışta hep varsayılan görünürdü.
-    public let isManualLoginEnabled: @MainActor () -> Bool
-
-    /// Aktivasyon kodu bayinin markasını da getiriyor (renk, ad, logo).
-    ///
-    /// ⚠️ Bu bilgi ayrıştırılıyordu ama **hiçbir yere uygulanmıyordu**:
-    /// bayinin rengi yalnızca `app-config` üzerinden gelirse geçerliydi,
-    /// koda gömülü marka yok sayılıyordu. Kapanış olarak alınıyor ki
-    /// feature modülü tema denetleyicisini tanımak zorunda kalmasın.
-    public let onBrandingResolved: @MainActor (BrandConfiguration) -> Void
-
-    /// Karşılama ekranında gösterilecek marka adı (bayi varsa onunki).
-    public let brandName: @MainActor () -> String?
-    /// Karşılama ekranındaki logo (bayi varsa onunki).
-    public let brandLogoURL: @MainActor () -> URL?
 
     public init(
         playlists: PlaylistRepository,
         validator: PlaylistValidating,
-        activation: ActivationRedeeming,
         sync: ContentSyncing,
-        activatePlaylist: (@MainActor (Playlist.ID, String?) async throws -> Void)? = nil,
-        isManualLoginEnabled: @escaping @MainActor () -> Bool = { true },
-        onBrandingResolved: @escaping @MainActor (BrandConfiguration) -> Void = { _ in },
-        brandName: @escaping @MainActor () -> String? = { nil },
-        brandLogoURL: @escaping @MainActor () -> URL? = { nil },
+        activatePlaylist: (@MainActor (Playlist.ID) async throws -> Void)? = nil,
+        localFiles: LocalPlaylistImporting? = nil,
         installSampleLibrary: (@MainActor () async throws -> Void)? = nil
     ) {
-        self.brandName = brandName
-        self.brandLogoURL = brandLogoURL
-        self.onBrandingResolved = onBrandingResolved
         self.playlists = playlists
         self.validator = validator
-        self.activation = activation
         self.sync = sync
-        self.activatePlaylist = activatePlaylist ?? { id, _ in
+        self.activatePlaylist = activatePlaylist ?? { id in
             try await playlists.setActive(id: id)
         }
+        self.localFiles = localFiles
         self.installSampleLibrary = installSampleLibrary
-        self.isManualLoginEnabled = isManualLoginEnabled
     }
 }
 
@@ -124,10 +97,7 @@ public struct OnboardingScreen: View {
                         Spacer(minLength: 0)
                             .frame(maxHeight: 72)
 
-                        OnboardingWelcomeBrand(
-                            brandName: "Octopus",
-                            logoURL: nil
-                        )
+                        OnboardingWelcomeBrand()
                         OnboardingCapabilities()
                         OnboardingContentDisclaimer()
                         AppPolicyLinks()

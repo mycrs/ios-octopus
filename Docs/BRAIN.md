@@ -7,12 +7,20 @@
 
 ## 1. NE İNŞA EDİYORUZ
 
-iOS için IPTV istemcisi. Kullanıcı bir **kaynak** ekler (Xtream hesabı, M3U linki
-veya aktivasyon kodu), uygulama o kaynaktan **Canlı TV / Film / Dizi** içeriğini
-çeker, yerel veritabanına yazar, offline-first gösterir ve uygun motorla oynatır.
+iOS için IPTV istemcisi. Kullanıcı kendi yetkili **kaynağını** ekler (Xtream
+hesabı, M3U bağlantısı veya Dosyalar'dan M3U dosyası), uygulama o kaynaktan
+**Canlı TV / Film / Dizi** içeriğini çeker, yerel veritabanına yazar,
+offline-first gösterir ve uygun motorla oynatır.
 
-Ayrıca bir **bayi (reseller) altyapısına** bağlanır: marka rengi, duyurular,
-yedek sunucu listesi ve bakım/güncelleme kapısı panelden gelir.
+> 🚫 **7 Aralık 2026 kararı — iOS'ta bayi altyapısı YOK.** Aktivasyon kodu,
+> bayi markalaması, uzak yapılandırma (duyuru, bakım kapısı, WhatsApp/Telegram
+> destek bağlantıları), yedek sunucu (DNS failover) ve `octopusdocumentary.com`
+> panel istemcisi iOS binary'sinden **tamamen kaldırıldı**. Gerekçe: Apple
+> 5.6 (incelemede gizlenmiş özellik) ve iki kez 4.3(a) (şablon/benzer binary)
+> reddi. iOS uygulaması geliştirici sunucusuna hiç istek atmaz; ürün kimliği
+> (ad, logo, renk) uygulamaya gömülüdür ve uzaktan değiştirilemez.
+> Android/Windows sürümleri bu karardan etkilenmez. Geri getirmek **yasak**:
+> "Bayi paneli entegrasyonu" bölümü yalnızca tarihsel kayıttır.
 
 > 📐 Tasarım ve özellik hedefi Android sürümünden alınıyor —
 > ayrıntı ve sahada öğrenilmiş dersler: [`REFERANS-ANALIZI.md`](REFERANS-ANALIZI.md)
@@ -23,8 +31,9 @@ yedek sunucu listesi ve bakım/güncelleme kapısı panelden gelir.
 
 | Konu | Karar | Neden |
 |---|---|---|
-| İçerik kaynağı | Xtream **+** M3U/M3U8 **+** aktivasyon kodu | Üçü de tek `ContentProvider` protokolü arkasında. Yeni kaynak = yeni dosya, sıfır refactor |
-| Bayi altyapısı | Panel API (`/api/app-config`, `/api/activation/redeem`, `/api/dns-list`) | Marka, duyuru, failover uzaktan yönetilir |
+| İçerik kaynağı | Xtream **+** M3U/M3U8 bağlantısı **+** Dosyalar'dan M3U | Hepsi tek `ContentProvider` protokolü arkasında. Dosya `LocalPlaylistFileStore` ile uygulama alanına kopyalanır |
+| Bayi altyapısı | **Yok (iOS)** — 7 Aralık 2026'da kaldırıldı | Apple 5.6/4.3(a). Uzaktan yönetilen davranış, inceleme ile yayın arasında fark doğurabilir |
+| Liste PIN'i | Ayarlar > Kaynaklar'da kullanıcı her listeye 4 haneli PIN koyar/kaldırır | Keychain'de tuzlu SHA-256. Görünür ve incelenebilir özellik (2.3.1) |
 | Görsel dil | Android sürümüyle aynı kimlik, iOS'a özgü cila | Marka `#00B0FF`; PC/Android/iOS ortak lacivert palet (`#091525`, `#11263B`, `#19374F`); kullanıcının 03.10.2026 talebiyle şeffaf mavi/turkuaz ahtapot logosu, yalnızca mavi ailesinden vurgu seçenekleri. Panel renkleri ve logoları ürün kimliğini değiştirmez, okunaklı metin; SF Symbols + iOS tipografisi + haptik. Büyük yazılar sınırlandırılmaz; düzen dikeyleşir. |
 | Dil | Türkçe + İngilizce | Varsayılan cihaz dili; Ayarlar'da Sistem/Türkçe/English seçimi anında ve kalıcı uygulanır |
 | Oynatma | AVPlayer **+** VLCKit | HLS → AVPlayer (canlı/film/bölümde yalnızca düğmeyle PiP, AirPlay, arka plan). MPEG-TS/RTSP → VLCKit fallback |
@@ -446,7 +455,11 @@ bozmadan verir.
 çubuğunun altında kalır; (b) buradan açılan ekranlara
 `.toolbar(.visible)` verilmeli, yoksa geri düğmesi kaybolur.
 
-### Bayi paneli entegrasyonu
+### Bayi paneli entegrasyonu — 🚫 iOS'tan kaldırıldı (tarihsel kayıt)
+
+> Aşağıdaki bölüm 7 Aralık 2026 öncesi davranışı anlatır; kod artık yok.
+> Yeni bir uzak yapılandırma, kod tabanlı giriş veya sunucu yönlendirmesi
+> eklemek bu kararı bozar ve App Review 5.6/4.3(a) riskini geri getirir.
 
 Panel ayrı bir depoda: `qruze_player/admin-server` (Node + Express +
 SQLite). Uygulama oraya **üç uçtan** bağlanır:
@@ -2681,3 +2694,32 @@ görüldü. Otomatik onay sonrası yayın ayarı korundu. Onay henüz yoktur.
 Yeni API gönderim workflow'u çalıştırılmadı; tekrar gönderim gerekmiyor.
 Kanıtlar: .artifacts/review12-ui-submission-prerequisites.json,
 review12-ui-submission-events.json ve app-store-build12-waiting-for-review.jpg.
+
+
+### 7 Aralık 2026 — Bayi altyapısının kaldırılması ve özgün iOS özellikleri
+
+App Store Connect'te okunan gerçek ret geçmişi: 22 Ağu **2.1** (bilgi
+gerekli), 27 ve 31 Ağu **5.6** (incelemede gizlenmiş özellik — 4 haneli
+"sunucu adresi"nin gizlice bayi koduna dönüşmesi, 6 Eyl'de kaldırıldı),
+27 Eyl **2.3.6** (ebeveyn kontrolü bulunamadı), 7 Eki ve 11 Kas **4.3(a)**
+(benzer binary/metadata/konsept; "Extended Review" uyarısı). Build 13
+(`fa43b6f`) hiç yüklenmedi; yaptığı yarım temizlik `octopusplayer.com/api/*`
+404 adresine istek bırakıyordu.
+
+Yapılanlar (build 14 adayı):
+- Domain/Data/DesignSystem/Features/App katmanlarından aktivasyon kodu,
+  bayi markalaması, uzak yapılandırma, duyuru, bakım kapısı, destek
+  bağlantıları, DNS failover ve kullanılmayan HTTP POST yolu silindi.
+  Gizlilik manifesti "toplanan veri yok" olarak güncellendi.
+- Dosyalar uygulamasından M3U içe aktarma (`fileImporter` +
+  `LocalPlaylistFileStore`, güvenlik kapsamlı erişim, `NSFileCoordinator`).
+  Mağaza metni bu özelliği zaten iddia ediyordu ama arayüzü yoktu.
+- Liste PIN'i görünür özellik oldu: Ayarlar > Kaynaklar > satır menüsü.
+- "Denetimleri otomatik gizle" tercihi; VoiceOver/Anahtar Denetimi açıkken
+  denetimler hiç gizlenmez. Release UI testi bu kullanıcı tercihini kapatarak
+  3,5 sn zamanlayıcı yarışından kurtulur.
+- Okunamayan eski kaynak satırı (`activationCode` türü) kaynak listesini
+  bozmaz; loglanıp atlanır.
+
+Doğrulama durumu bu kayıt anında: Windows'ta mimari denetimi geçti; Swift
+derlemesi ve XCTest yalnızca GitHub Actions macOS koşucusunda yapılabilir.

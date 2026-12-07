@@ -1,22 +1,15 @@
 import SwiftUI
 import Combine
-import OctopusDomain
 
-/// Uygulamanın marka rengini yönetir.
+/// Uygulamanın vurgu rengini yönetir.
 ///
-/// Kullanıcı mavi ailesindeki bir vurgu tonunu seçebilir.
-/// Bayi bilgileri korunur; panel rengi ve logosu ürün kimliğini değiştirmez.
+/// Kullanıcı mavi ailesindeki bir vurgu tonunu seçebilir. Ürün kimliği
+/// (ad, logo, renk) uygulamaya gömülüdür; uzaktan değiştirilmez.
 @MainActor
 public final class ThemeController: ObservableObject {
 
     /// Kullanıcının Ayarlar'dan seçtiği renk.
     @Published public private(set) var selection: Theme.BrandColor
-    /// Panelden gelen marka rengi (doğrulanmış).
-    @Published public private(set) var remoteColor: Color?
-    /// Bayi adı — karşılama ve ayarlar ekranında gösterilebilir.
-    @Published public private(set) var resellerName: String?
-    /// Ürün logosu yerel ve şeffaftır; uzaktan logo indirilmez.
-    @Published public private(set) var logoURL: URL?
 
     private let store: UserDefaults
     private static let selectionKey = "theme.brandColor"
@@ -29,7 +22,6 @@ public final class ThemeController: ObservableObject {
 
     /// Uygulanacak vurgu rengi.
     public var accent: Color {
-        // Kullanıcı bilinçli bir renk seçtiyse panel onu ezemez.
         if selection != .default { return selection.color }
         return Theme.Palette.accent
     }
@@ -38,18 +30,6 @@ public final class ThemeController: ObservableObject {
     public func select(_ color: Theme.BrandColor) {
         selection = color
         store.set(color.rawValue, forKey: Self.selectionKey)
-    }
-
-    /// Panel yapılandırması geldi.
-    ///
-    /// Geçersiz veya "seçilmemiş" sayılan renkler (bkz.
-    /// `BrandConfiguration.effectiveColorHex`) burada zaten elenmiş olur.
-    public func apply(branding: BrandConfiguration?) {
-        resellerName = branding?.resellerName
-        logoURL = nil
-        // `effectiveColorHex` zaten doğrulanmış ve "seçilmemiş" sayılan
-        // renkleri elemiş olarak gelir.
-        remoteColor = branding?.effectiveColorHex.flatMap { Color(hexString: $0) }
     }
 }
 

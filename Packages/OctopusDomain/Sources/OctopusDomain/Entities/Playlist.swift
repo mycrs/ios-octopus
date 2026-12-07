@@ -15,11 +15,8 @@ public struct Playlist: Identifiable, Hashable, Codable, Sendable {
         case xtream(host: URL, username: String)
         /// Uzak M3U/M3U8 playlist adresi.
         case m3u(url: URL)
-        /// Cihaza aktarılmış yerel M3U dosyası.
+        /// Dosyalar uygulamasından içe aktarılmış, uygulama alanına kopyalanmış M3U.
         case m3uLocalFile(fileName: String)
-        /// Bayi tarafından verilen aktivasyon kodu.
-        /// Panel kodu çözüp gerçek Xtream bilgilerini döndürür.
-        case activationCode(code: String)
         /// Hesap gerektirmeyen, her kullanıcıya açık örnek film kitaplığı.
         case sampleLibrary
     }

@@ -6,8 +6,6 @@ public struct SettingsDependencies {
     public let sync: ContentSyncing
     public let progress: PlaybackProgressRepository
     public let history: WatchHistoryRepository
-    /// Bayinin destek kanalları (panelden gelir).
-    public let contact: ContactChannels
     public let parental: ParentalControlling
     /// Kategori görünürlük yönetimi için katalog depoları.
     public let channels: ChannelRepository?
@@ -28,7 +26,6 @@ public struct SettingsDependencies {
         sync: ContentSyncing,
         progress: PlaybackProgressRepository,
         history: WatchHistoryRepository,
-        contact: ContactChannels = .empty,
         parental: ParentalControlling = OpenParentalControl(),
         channels: ChannelRepository? = nil,
         vod: VODRepository? = nil,
@@ -46,7 +43,6 @@ public struct SettingsDependencies {
         self.sync = sync
         self.progress = progress
         self.history = history
-        self.contact = contact
         self.parental = parental
         self.channels = channels
         self.vod = vod

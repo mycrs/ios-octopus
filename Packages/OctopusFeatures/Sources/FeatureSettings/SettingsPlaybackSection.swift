@@ -16,6 +16,7 @@ extension SettingsScreen {
             liveBufferPicker
             videoFitPicker
             autoReconnectToggle
+            autoHideControlsToggle
             fallbackEngineToggle
         }
     }
@@ -74,6 +75,22 @@ extension SettingsScreen {
                 }
             }
             .tint(theme.accent)
+        }
+    }
+
+    private var autoHideControlsToggle: some View {
+        settingsCard {
+            Toggle(isOn: $playback.autoHidesControls) {
+                VStack(alignment: .leading, spacing: 2) {
+                    rowLabel(icon: "eye.slash", title: "Denetimleri otomatik gizle")
+                    Text("Oynatma sürerken birkaç saniye sonra gizlenir. VoiceOver açıkken her zaman görünür kalır.")
+                        .font(Theme.Typography.caption)
+                        .foregroundColor(Theme.Palette.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(theme.accent)
+            .accessibilityIdentifier("settings.player.autoHideControls")
         }
     }
 

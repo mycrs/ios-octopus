@@ -5,24 +5,24 @@
   Eksikse App Store Connect yüklemeyi ITMS-91053 ("Missing API declaration")
   ile geri çevirir; hata derlemede değil, yükleme sırasında çıkar.
 
-  Buradaki her madde kodda taranarak doğrulandı:
-    · UserDefaults      → 20 çağrı (dil, tema, ebeveyn kilidi, oynatıcı
-                          tercihleri, açılış sekmesi, senkronizasyon damgası)
+  Buradaki her madde kodda taranarak doğrulandı (7 Aralık 2026):
+    · UserDefaults      → dil, tema, ebeveyn kilidi kategorileri, oynatıcı
+                          tercihleri, açılış sekmesi, senkronizasyon damgası
     · Takip/IDFA        → YOK (AdSupport, AppTrackingTransparency içe
                           aktarılmıyor)
     · Cihaz tanımlayıcı → YOK (identifierForVendor kullanılmıyor)
     · Dosya zaman damgası / disk alanı / açılış zamanı / aktif klavye → YOK
 
-  iOS Android'in tanılama raporunu göndermez. Ortak Octopus servislerindeki
-  geçici aktivasyon kodu, IP/güvenlik kaydı, istek süresi ve teknik istek
-  metadata'sı yalnızca uygulama işlevi için açıklanır. İşletmeci 9 Ekim 2026'da
-  iOS sunucu verisinin şifreli olarak en fazla 10 dakika saklandığını bildirdi.
-  Şifreleme/süre sınırı anonimlik veya uçtan uca şifreleme kanıtı değildir;
-  kimlikten ayrıştırma doğrulanmadığı için linked=true kullanılır.
-  Reklam/takip, iOS cihaz kimliği veya otomatik crash raporu toplanmaz.
-  Sağlayıcı parolası Keychain'dedir; manuel sağlayıcıya doğrudan gönderilen
-  bilgiler Octopus sunucusuna kopyalanmaz. Sunucu uygulaması değişirse
-  bu manifest, App Store etiketi ve gizlilik politikası birlikte güncellenir.
+  Toplanan veri: YOK. iOS uygulaması geliştiricinin sunucularına istek
+  göndermez (eski bayi paneli, aktivasyon kodu, uzak yapılandırma ve yedek
+  sunucu listesi kaldırıldı). Ağ istekleri yalnızca kullanıcının eklediği
+  kaynağın kendi sunucusuna ve kullanıcının açtığı örnek kitaplık
+  medyasına (archive.org / blender.org) gider; bu veriler geliştiriciye
+  ulaşmaz. Sağlayıcı parolası Keychain'dedir. Analytics, reklam veya
+  otomatik crash raporu SDK'sı yoktur.
+
+  Uygulama bir gün geliştirici sunucusuna veri gönderirse bu manifest,
+  App Store gizlilik etiketi ve gizlilik politikası birlikte güncellenir.
 -->
 <plist version="1.0">
 <dict>
@@ -33,57 +33,7 @@
 	<array/>
 
 	<key>NSPrivacyCollectedDataTypes</key>
-	<array>
-		<dict>
-			<!-- Tek kullanımlık aktivasyon kodu kaynak hesabını bulur. -->
-			<key>NSPrivacyCollectedDataType</key>
-			<string>NSPrivacyCollectedDataTypeUserID</string>
-			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<true/>
-			<key>NSPrivacyCollectedDataTypeTracking</key>
-			<false/>
-			<key>NSPrivacyCollectedDataTypePurposes</key>
-			<array>
-				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
-			</array>
-		</dict>
-		<dict>
-			<key>NSPrivacyCollectedDataType</key>
-			<string>NSPrivacyCollectedDataTypeOtherDataTypes</string>
-			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<true/>
-			<key>NSPrivacyCollectedDataTypeTracking</key>
-			<false/>
-			<key>NSPrivacyCollectedDataTypePurposes</key>
-			<array>
-				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
-			</array>
-		</dict>
-		<dict>
-			<key>NSPrivacyCollectedDataType</key>
-			<string>NSPrivacyCollectedDataTypePerformanceData</string>
-			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<true/>
-			<key>NSPrivacyCollectedDataTypeTracking</key>
-			<false/>
-			<key>NSPrivacyCollectedDataTypePurposes</key>
-			<array>
-				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
-			</array>
-		</dict>
-		<dict>
-			<key>NSPrivacyCollectedDataType</key>
-			<string>NSPrivacyCollectedDataTypeOtherDiagnosticData</string>
-			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<true/>
-			<key>NSPrivacyCollectedDataTypeTracking</key>
-			<false/>
-			<key>NSPrivacyCollectedDataTypePurposes</key>
-			<array>
-				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
-			</array>
-		</dict>
-	</array>
+	<array/>
 
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>

@@ -6,8 +6,6 @@ import OctopusDesignSystem
 struct HomeHeaderView: View {
     let account: HomeAccount?
     let greeting: String
-    let brandName: String
-    let brandLogoURL: URL?
     let onWatchLive: () -> Void
     let onExplore: () -> Void
 
@@ -55,10 +53,10 @@ struct HomeHeaderView: View {
 
     private var brandIdentity: some View {
         HStack(spacing: Theme.Spacing.md) {
-            HomeBrandLogo(logoURL: brandLogoURL, size: 48)
+            HomeBrandLogo(size: 48)
 
             VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                Text(brandName)
+                Text(verbatim: "Octopus")
                     .font(Theme.Typography.rowTitle.weight(.semibold))
                     .foregroundColor(Theme.Palette.textPrimary)
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)

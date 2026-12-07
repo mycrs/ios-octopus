@@ -48,13 +48,11 @@ final class AppContainer: ObservableObject {
     private let sync: ContentSyncing
     private let validator: PlaylistValidating
     private let sourceHealth: SourceHealthReading?
-    private let activation: ActivationRedeeming
-    private let remoteConfig: RemoteConfigProviding
-    /// Bayi kodu karşılığı markalama ve sunucu listesi.
-    private let resellerConfig: ResellerConfigProviding
+    /// Dosyalar uygulamasından içe aktarılan M3U kopyaları.
+    private let localPlaylistFiles: LocalPlaylistImporting
     /// Ebeveyn kilidi depolamadan bağımsız çalışır (Keychain).
     private let parental: ParentalControlling
-    /// Hızlı kurulumla korunan listenin, +18 kilidinden ayrı erişim kapısı.
+    /// Kullanıcının bir listeye koyduğu PIN; +18 kilidinden ayrı erişim kapısı.
     private let playlistAccess: PlaylistAccessControlling
 
     /// Yalnızca CI ekran görüntüsü tohumlaması için saklanır.
@@ -69,10 +67,7 @@ final class AppContainer: ObservableObject {
     /// Uygulama çalışmaya devam eder ama veriler kalıcı olmaz.
     @Published private(set) var startupFailure: AppError?
 
-    /// Panelden gelen yapılandırma (duyuru, bakım kapısı, marka).
-    @Published private(set) var appConfig: RemoteAppConfig?
-
-    /// Marka rengini yönetir; panel ve kullanıcı seçimi burada birleşir.
+    /// Kullanıcının seçtiği vurgu rengi.
     let themeController = ThemeController()
 
     /// Uygulama dili: cihaz tercihi veya Ayarlar'daki açık kullanıcı seçimi.
@@ -103,22 +98,6 @@ final class AppContainer: ObservableObject {
     /// Mini oynatıcı ve tam ekran oynatıcının **paylaştığı** denetleyici.
     /// `init` sonunda kurulur; motor zinciri hazır olmadan üretilemez.
     let playbackController: PlayerController
-
-    private var dismissedAnnouncementID: String? {
-        get { UserDefaults.standard.string(forKey: "announcement.dismissed") }
-        set { UserDefaults.standard.set(newValue, forKey: "announcement.dismissed") }
-    }
-
-    /// Kullanıcının henüz kapatmadığı duyuru.
-    var visibleAnnouncement: Announcement? {
-        guard let announcement = appConfig?.announcement else { return nil }
-        return announcement.id == dismissedAnnouncementID ? nil : announcement
-    }
-
-    func dismissAnnouncement() {
-        dismissedAnnouncementID = appConfig?.announcement?.id
-        objectWillChange.send()
-    }
 
     func contentProtectionDidChange() {
         contentProtectionRevision &+= 1
@@ -167,6 +146,8 @@ final class AppContainer: ObservableObject {
 
         let secretStore = KeychainSecretStore()
         secrets = secretStore
+        let localFiles = LocalPlaylistFileStore()
+        localPlaylistFiles = localFiles
         parental = KeychainParentalControl(secrets: secretStore)
         playlistAccess = playlistAccessOverride ?? KeychainPlaylistAccessControl(secrets: secretStore)
 
@@ -176,18 +157,19 @@ final class AppContainer: ObservableObject {
         if let database = openedDatabase {
             let playlistRepository = GRDBPlaylistRepository(
                 database: database,
-                secrets: secretStore
+                secrets: secretStore,
+                localFiles: localFiles
             )
             let progressRepository = GRDBPlaybackProgressRepository(database: database)
 
             // Kaynak türü dallanması yalnızca bu fabrikada olur.
             // Dizi deposu ağaç yüklemek için buna ihtiyaç duyduğundan
             // depolardan önce kurulur.
+            // Kullanıcının girdiği kaynak adresine doğrudan bağlanılır;
+            // uygulamanın kendi sunucusu araya girmez, adres değiştirilmez.
             let providerFactory = DefaultContentProviderFactory(
                 httpClient: URLSessionHTTPClient(),
-                secrets: secretStore,
-                // Kullanıcının sağladığı kaynak adresine doğrudan ve şeffaf bağlanır.
-                hostResolver: PassthroughHostResolver()
+                secrets: secretStore
             )
 
             playlists = playlistRepository
@@ -226,8 +208,6 @@ final class AppContainer: ObservableObject {
             // Doğrulama fabrikadan ayrı: kullanıcının az önce yazdığı parolayla
             // çalışır, parola henüz Keychain'de değildir.
             validator = ProviderValidator()
-            activation = PanelActivationService()
-            remoteConfig = PanelRemoteConfigService()
 
             startupFailure = nil
         } else {
@@ -247,16 +227,8 @@ final class AppContainer: ObservableObject {
             streams = ScaffoldStreamResolver()
             sync = ScaffoldContentSync()
             validator = ScaffoldValidator()
-            // Panel servisleri depolamadan bağımsız çalışır; markalama ve
-            // aktivasyon bu durumda da kullanılabilir olmalı.
-            activation = PanelActivationService()
-            remoteConfig = PanelRemoteConfigService()
             startupFailure = .storage(reason: "Veritabanı açılamadı")
         }
-
-        // Bayi yapılandırması depolamadan bağımsız: kullanıcı kodu
-        // girdiyse marka ve sunucu listesi her koşulda gelmeli.
-        resellerConfig = PanelResellerConfigService()
 
         // Motor zinciri: AVPlayer her zaman var, yedek motor (VLC) bağlıysa
         // eklenir. Hiçbiri yoksa uygulama AVPlayer'la çalışmaya devam eder —
@@ -359,8 +331,8 @@ final class AppContainer: ObservableObject {
             await refreshActivePlaylistAccess(active: active)
 
             #if DEBUG
-            // CI görsel denetimi: hızlı kurulumdan PIN ile gelen gerçek liste
-            // kapısının uygulama açılışında katalogdan önce durduğunu gösterir.
+            // CI görsel denetimi: kullanıcının PIN koyduğu listenin kapısının
+            // uygulama açılışında katalogdan önce durduğunu gösterir.
             if ProcessInfo.processInfo.arguments.contains("-startupPlaylistLock"),
                let active {
                 try? await playlistAccess.configure(active.id, pin: "4821")
@@ -381,22 +353,9 @@ final class AppContainer: ObservableObject {
             isResolvingPlaylistAccess = false
         }
 
-        await refreshRemoteConfig()
         Task { [weak self] in await self?.refreshSubscription() }
 
         #if DEBUG
-        // CI görsel denetimi: panelin kırmızı marka rengi seçtiği durumu
-        // gerçek tema zincirinden geçirir; üretim yapılandırmasını etkilemez.
-        if ProcessInfo.processInfo.arguments.contains("-startupRedBrand") {
-            themeController.apply(
-                branding: BrandConfiguration(
-                    primaryColorHex: "#FF3B30",
-                    resellerName: "Nova Play",
-                    logoURL: nil
-                )
-            )
-        }
-
         // Açılışta doğrudan oynatıcıyı açar. Onboarding gösteriliyorsa
         // atlanır — oynatacak kaynak yok.
         if !router.needsOnboarding {
@@ -431,47 +390,6 @@ final class AppContainer: ObservableObject {
         #endif
     }
 
-    /// Panel yapılandırmasını tazeler ve markayı uygular.
-    ///
-    /// Ağ hatası burada sessizdir: panel erişilemezse son bilinen
-    /// yapılandırma kullanılır, uygulama açılmaya devam eder.
-    func refreshRemoteConfig() async {
-        let global = await remoteConfig.refresh()
-
-        // iOS App Store sürümünde kapı her zaman açıktır; uzaktan kilit,
-        // platform engellemesi veya inceleme gizlemesi uygulanmaz (Apple Kural 2.3.1 ve 5.6).
-        var sanitized = global ?? RemoteAppConfig(fetchedAt: Date())
-        sanitized.gate = .open
-        sanitized.isXtreamLoginEnabled = true
-
-        appConfig = sanitized
-        themeController.apply(branding: .default)
-    }
-
-    /// Kayıtlı bayi kodu varsa yapılandırmasını çeker ve birleştirir.
-    ///
-    /// Kod yoksa hiç ağa çıkılmaz — kod girmemiş kullanıcıda her açılışta
-    /// boşuna bir istek atmak hem gecikme hem de panel yükü demek.
-    private func applyingResellerConfig(to global: RemoteAppConfig?) async -> RemoteAppConfig? {
-        guard let code = await resellerConfig.savedCode() else { return global }
-
-        // Ağ yoksa önbellekteki bayi yapılandırması kullanılır: bayinin
-        // müşterisi çevrimdışıyken markasız bir uygulama görmemeli.
-        //
-        // ⚠️ `??` ile tek satırda yazılamıyor: operatörün sağ tarafı bir
-        // autoclosure ve içinde `await` bulunamaz
-        // ("'async' call in an autoclosure that does not support concurrency"
-        // — BRAIN.md § 11.1'deki XCTAssert tuzağının aynısı).
-        let fetched = await resellerConfig.fetch(code: code)
-        let fallback = fetched == nil ? await resellerConfig.cached() : nil
-        guard let reseller = fetched ?? fallback else { return global }
-
-        // Global yapılandırma hiç gelmediyse bile bayi bilgisi tek başına
-        // anlamlıdır (marka, kapı, duyuru).
-        let base = global ?? RemoteAppConfig(fetchedAt: Date())
-        return base.applying(reseller)
-    }
-
     // MARK: - Feature bağımlılıkları
     //
     // Her feature yalnızca ihtiyaç duyduğunu alır. `FeatureLive`'a
@@ -481,22 +399,12 @@ final class AppContainer: ObservableObject {
         OnboardingDependencies(
             playlists: playlists,
             validator: validator,
-            activation: activation,
             sync: sync,
-            activatePlaylist: { [weak self] id, pin in
+            activatePlaylist: { [weak self] id in
                 guard let self else { return }
-                try await self.activatePlaylist(id, setupPIN: pin)
+                try await self.activateNewPlaylist(id)
             },
-            // Genel amaçlı App Store sürümünde kullanıcı kendi kaynağını
-            // her zaman ekleyebilir; panel inceleme/kurulum yolunu gizleyemez.
-            isManualLoginEnabled: { true },
-            // Aktivasyon kodundan gelen bayi markasını uygula.
-            onBrandingResolved: { [weak self] branding in
-                self?.themeController.apply(branding: branding)
-            },
-            // Bayi markası: panelden gelen ad ve logo karşılamada görünür.
-            brandName: { "Octopus" },
-            brandLogoURL: { nil },
+            localFiles: localPlaylistFiles,
             installSampleLibrary: { [weak self] in
                 guard let self else { throw CancellationError() }
                 try await self.installSampleLibrary()
@@ -599,8 +507,6 @@ final class AppContainer: ObservableObject {
             sync: sync,
             progress: progress,
             history: history,
-            // Destek kanalları panelden gelir; henüz çekilmediyse boş.
-            contact: appConfig?.contact ?? .empty,
             parental: parental,
             channels: channels,
             vod: vod,
@@ -628,7 +534,7 @@ final class AppContainer: ObservableObject {
         )
     }
 
-    // MARK: - Hızlı kurulum liste kilidi
+    // MARK: - Kaynak etkinleştirme ve liste PIN'i
 
     private func installSampleLibrary() async throws {
         let id = SampleLibraryCatalog.playlistID
@@ -662,14 +568,14 @@ final class AppContainer: ObservableObject {
         return didUnlock
     }
 
-    private func activatePlaylist(_ id: Playlist.ID, setupPIN: String?) async throws {
+    /// Yeni eklenen kaynağı etkinleştirir.
+    ///
+    /// Aynı kimlikle bırakılmış eski bir liste PIN'i yeni kaynağa taşınmaz;
+    /// kullanıcı PIN'i istediğinde Ayarlar > Kaynaklar'dan kendisi koyar.
+    private func activateNewPlaylist(_ id: Playlist.ID) async throws {
         playlistActivationGeneration &+= 1
         let generation = playlistActivationGeneration
-        if let setupPIN {
-            try await playlistAccess.configure(id, pin: setupPIN)
-        } else {
-            await playlistAccess.remove(id)
-        }
+        await playlistAccess.remove(id)
         do {
             guard generation == playlistActivationGeneration, !Task.isCancelled else {
                 throw CancellationError()

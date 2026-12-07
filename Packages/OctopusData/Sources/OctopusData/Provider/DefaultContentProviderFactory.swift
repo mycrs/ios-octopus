@@ -4,10 +4,9 @@ import OctopusDomain
 
 /// `Playlist.Kind`'a bakıp doğru sağlayıcıyı üretir.
 ///
-/// ⚠️ Kaynak türü dallanmasının **tek** yeri burasıdır.
-/// Referans projede `username == "M3U_PLAYLIST" || hostUrl == "ACTIVATION_CODE"
-/// || isDemoMode` deseni 10'dan fazla dosyaya yayılmıştı; yeni bir tür eklemek
-/// her birini bulup güncellemeyi gerektiriyordu.
+/// ⚠️ Kaynak türü dallanmasının **tek** yeri burasıdır. Tür kontrolleri
+/// ekranlara dağılırsa yeni bir tür eklemek her birini bulup güncellemeyi
+/// gerektirir.
 ///
 /// `actor`: üretilen sağlayıcılar önbelleklenir. M3U sağlayıcısı indirdiği
 /// listeyi kendi içinde tuttuğu için her çağrıda yenisini kurmak 20 MB'lık
@@ -17,7 +16,6 @@ public actor DefaultContentProviderFactory: ContentProviderFactory {
     private let httpClient: HTTPClient
     private let secrets: SecretStore
     private let liveFormat: XtreamContentProvider.LiveFormat
-    private let hostResolver: HostResolving
 
     /// Önbellek anahtarı **kimlik + kaynak tanımı**.
     ///
@@ -44,13 +42,11 @@ public actor DefaultContentProviderFactory: ContentProviderFactory {
     public init(
         httpClient: HTTPClient,
         secrets: SecretStore,
-        liveFormat: XtreamContentProvider.LiveFormat = .hls,
-        hostResolver: HostResolving = PassthroughHostResolver()
+        liveFormat: XtreamContentProvider.LiveFormat = .hls
     ) {
         self.httpClient = httpClient
         self.secrets = secrets
         self.liveFormat = liveFormat
-        self.hostResolver = hostResolver
     }
 
     public func makeProvider(for playlist: Playlist) async throws -> ContentProvider {
@@ -110,12 +106,10 @@ public actor DefaultContentProviderFactory: ContentProviderFactory {
             guard let password = try readPassword(for: playlist) else {
                 throw AppError.unauthorized
             }
-            // Sağlayıcılar sunucu adresini değiştirebiliyor; kayıtlı adres
-            // ölmüşse panelin yedek listesinden çalışan bulunur.
-            let resolvedHost = await hostResolver.resolve(preferring: host)
-            try Task.checkCancellation()
+            // Kullanıcının girdiği sunucu adresine doğrudan bağlanılır;
+            // uygulama adresi başka bir sunucuya yönlendirmez.
             return XtreamContentProvider(
-                baseURL: resolvedHost,
+                baseURL: host,
                 username: username,
                 password: password,
                 playlistID: playlist.id,
@@ -141,10 +135,6 @@ public actor DefaultContentProviderFactory: ContentProviderFactory {
                 httpClient: LocalFileClient()
             )
 
-        case .activationCode:
-            // Faz 4: kod panelden çözülüp Xtream bilgilerine dönüştürülecek,
-            // ardından XtreamContentProvider kurulacak.
-            throw AppError.unknown(reason: "Aktivasyon kodu desteği Faz 4'te eklenecek")
         case .sampleLibrary:
             return SampleLibraryContentProvider(playlistID: playlist.id)
         }
@@ -159,14 +149,9 @@ public actor DefaultContentProviderFactory: ContentProviderFactory {
         }
     }
 
+    /// İçe aktarılmış M3U kopyasının yolu (bkz. `LocalPlaylistFileStore`).
     static func localPlaylistURL(fileName: String) throws -> URL {
-        let documents = try FileManager.default.url(
-            for: .documentDirectory,
-            in: .userDomainMask,
-            appropriateFor: nil,
-            create: false
-        )
-        return documents.appendingPathComponent(fileName)
+        try LocalPlaylistFileStore().url(forFileNamed: fileName)
     }
 }
 

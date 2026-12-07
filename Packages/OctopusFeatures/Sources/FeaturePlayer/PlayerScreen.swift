@@ -21,6 +21,9 @@ public struct PlayerScreen: View {
     @EnvironmentObject var router: AppRouter
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.locale) var locale
+    /// Yardımcı teknoloji açıkken denetimler zamanla kaybolmamalı.
+    @Environment(\.accessibilityVoiceOverEnabled) var voiceOverEnabled
+    @Environment(\.accessibilitySwitchControlEnabled) var switchControlEnabled
 
     // Alt dosyalardaki denetim, gesture, sheet ve bölüm uzantıları bu durumu
     // paylaşır; bu nedenle dosya-özel değil modül içi görünürlüktedir.
@@ -40,11 +43,14 @@ public struct PlayerScreen: View {
 
     let autoHideDelay: Duration
     let keepsControlsVisible: Bool
+    /// Kullanıcının "Denetimleri otomatik gizle" tercihi.
+    let preferences: PlaybackPreferences?
     let previewsPictureInPictureButton: Bool
     let previewsNextEpisodeOverlay: Bool
 
     public init(presentation: PlayerPresentation, dependencies: PlayerDependencies) {
         self.presentation = presentation
+        self.preferences = dependencies.preferences
 #if DEBUG
         keepsControlsVisible = ProcessInfo.processInfo.arguments.contains("-keepPlayerControls")
         previewsPictureInPictureButton = ProcessInfo.processInfo.arguments.contains(

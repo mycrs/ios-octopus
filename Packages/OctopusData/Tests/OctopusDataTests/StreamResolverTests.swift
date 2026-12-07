@@ -265,30 +265,23 @@ final class StreamResolverTests: XCTestCase {
     }
 
     func test_concurrentProviderConstructionSharesOneBuildAndCachedConfiguration() async throws {
-        let started = expectation(description: "Sunucu çözümlemesi başladı")
-        let duplicate = expectation(description: "Tekrarlı sunucu çözümlemesi")
-        duplicate.isInverted = true
-        let gate = SyncTestGate(started: started, duplicate: duplicate)
         let secrets = ReadCountingSecretStore(base: FakeSecretStore())
         try secrets.save("parola", for: "playlist.xtream1")
         let coalescingFactory = DefaultContentProviderFactory(
-            httpClient: StubHTTPClient { _ in Data() }, secrets: secrets,
-            hostResolver: GatedHostResolver(gate: gate)
+            httpClient: StubHTTPClient { _ in Data() }, secrets: secrets
         )
         let fetched = try await playlists.playlist(id: "xtream1")
         let playlist = try XCTUnwrap(fetched)
-        let first = Task { try await coalescingFactory.makeProvider(for: playlist) }
-        await fulfillment(of: [started], timeout: 2)
-        let others = (0..<6).map { _ in Task { try await coalescingFactory.makeProvider(for: playlist) } }
-        await fulfillment(of: [duplicate], timeout: 0.15)
-        await gate.open()
 
-        let provider = try await first.value
+        let requests = (0..<7).map { _ in Task { try await coalescingFactory.makeProvider(for: playlist) } }
+        var providers: [ContentProvider] = []
+        for request in requests { providers.append(try await request.value) }
+
         let channel = Channel(id: "xtream1#live#123", playlistID: playlist.id,
                               name: "Test", streamKey: "123")
+        let provider = try XCTUnwrap(providers.first)
         let expectedURL = try XCTUnwrap(provider.streamURL(for: channel))
-        for request in others {
-            let same = try await request.value
+        for same in providers.dropFirst() {
             // Xtream bir değer tipidir; AnyObject köprü kutularının kimliği
             // paylaşılmış kurulumun kanıtı değildir. Dönen yapılandırma eşittir.
             XCTAssertEqual(same.streamURL(for: channel), expectedURL)
@@ -297,39 +290,23 @@ final class StreamResolverTests: XCTestCase {
         }
         let cached = try await coalescingFactory.makeProvider(for: playlist)
         XCTAssertEqual(cached.streamURL(for: channel), expectedURL)
-        let calls = await gate.calls
-        XCTAssertEqual(calls, 1, "Actor await sırasında aynı sunucuyu tekrar yoklamamalı")
         XCTAssertEqual(secrets.readCount, 1, "Eşzamanlı ve önbellek çağrıları yeni kurulum/Keychain okuması başlatmamalı")
     }
 
-    func test_activationCodeSource_reportsUnsupportedForNow() async throws {
-        try await playlists.add(
-            Playlist(
-                id: "act1",
-                name: "Kod",
-                kind: .activationCode(code: "ABC-123"),
-                createdAt: Date(timeIntervalSince1970: 0)
-            ),
-            password: nil
-        )
-        let fetched = try await playlists.playlist(id: "act1")
+    func test_xtreamProviderUsesTheUserEnteredHostWithoutRedirection() async throws {
+        // Uygulama kullanıcının girdiği sunucuyu başka bir adrese çevirmez.
+        let fetched = try await playlists.playlist(id: "xtream1")
         let playlist = try XCTUnwrap(fetched)
-
-        do {
-            _ = try await factory.makeProvider(for: playlist)
-            XCTFail("Aktivasyon kodu henüz desteklenmiyor")
-        } catch {
-            XCTAssertNotNil(error as? AppError)
+        guard case .xtream(let host, _) = playlist.kind else {
+            return XCTFail("Örnek kaynak Xtream olmalı")
         }
-    }
-}
+        let provider = try await factory.makeProvider(for: playlist)
+        let channel = Channel(id: "xtream1#live#123", playlistID: playlist.id,
+                              name: "Test", streamKey: "123")
+        let url = try XCTUnwrap(provider.streamURL(for: channel))
 
-private struct GatedHostResolver: HostResolving {
-    let gate: SyncTestGate
-
-    func resolve(preferring current: URL) async -> URL {
-        await gate.wait()
-        return current
+        XCTAssertEqual(url.host, host.host)
+        XCTAssertEqual(url.port, host.port)
     }
 }
 

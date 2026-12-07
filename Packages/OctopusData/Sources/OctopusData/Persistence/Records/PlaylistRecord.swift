@@ -22,7 +22,6 @@ struct PlaylistRecord: Codable, FetchableRecord, PersistableRecord {
     var username: String?
     var url: String?
     var fileName: String?
-    var activationCode: String?
     var epgURL: String?
     var createdAt: Date
     var lastSyncedAt: Date?
@@ -33,11 +32,14 @@ struct PlaylistRecord: Codable, FetchableRecord, PersistableRecord {
 
     /// `kindType` kolonunun alabileceği değerler.
     /// Ham dizgi yerine bu tip kullanılır ki yazım hatası derlenmesin.
+    ///
+    /// ⚠️ Şemadaki eski `activationCode` kolonu v1 migration'ında durur ama
+    /// artık yazılmaz ve okunmaz; bu türde bir satır üretimde hiç oluşmadı.
+    /// Tanınmayan tür `toDomain()` içinde hata olarak kalır.
     enum KindType: String {
         case xtream
         case m3u
         case m3uLocalFile
-        case activationCode
         case sampleLibrary
     }
 }
@@ -61,7 +63,6 @@ extension PlaylistRecord {
         self.username = nil
         self.url = nil
         self.fileName = nil
-        self.activationCode = nil
 
         switch playlist.kind {
         case .xtream(let host, let username):
@@ -74,9 +75,6 @@ extension PlaylistRecord {
         case .m3uLocalFile(let fileName):
             self.kindType = KindType.m3uLocalFile.rawValue
             self.fileName = fileName
-        case .activationCode(let code):
-            self.kindType = KindType.activationCode.rawValue
-            self.activationCode = code
         case .sampleLibrary:
             self.kindType = KindType.sampleLibrary.rawValue
         }
@@ -127,11 +125,6 @@ extension PlaylistRecord {
             }
             return .m3uLocalFile(fileName: fileName)
 
-        case .activationCode:
-            guard let activationCode else {
-                throw AppError.storage(reason: "Aktivasyon kaydında kod eksik: \(id)")
-            }
-            return .activationCode(code: activationCode)
         case .sampleLibrary:
             return .sampleLibrary
         }
