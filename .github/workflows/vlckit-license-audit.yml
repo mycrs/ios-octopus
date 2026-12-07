@@ -5,6 +5,11 @@ name: Bağımlılık lisans denetimi (VLCKit)
 # araçlarıyla inceler. Hiçbir gizli anahtar kullanmaz, Apple'a yükleme yapmaz.
 on:
   workflow_dispatch:
+  # Varsayılan dalda olmayan iş akışı elle başlatılamaz; denetim yalnızca bu
+  # dosya değiştiğinde (ör. yayın dalında eklendiğinde) bir kez çalışır.
+  push:
+    paths:
+      - .github/workflows/vlckit-license-audit.yml
 
 permissions:
   contents: read
