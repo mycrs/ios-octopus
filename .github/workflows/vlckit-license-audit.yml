@@ -41,8 +41,10 @@ jobs:
             CODE_SIGNING_ALLOWED=NO
 
       - name: İkilileri incele
+        # Bulgu yokken grep/lipo sıfır olmayan kod döndürür; rapor yine tamamlanmalı.
+        shell: bash {0}
         run: |
-          set -uo pipefail
+          set -u
           REPORT="$RUNNER_TEMP/license-audit.txt"
           APP="$RUNNER_TEMP/Octopus.xcarchive/Products/Applications/Octopus.app"
           DD="$RUNNER_TEMP/DerivedData"
@@ -119,6 +121,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v5
+        if: always()
         with:
           name: license-audit
           path: ${{ runner.temp }}/license-audit.txt
