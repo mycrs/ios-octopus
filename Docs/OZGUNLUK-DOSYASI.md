@@ -152,6 +152,27 @@ run 47833602115, kaynak `11c1ea0`, Xcode 26.6 / 17F113). Bulgular:
    denetim işinde çıkarılmıştır (bkz. 4.2). GPL'li bir modül bulunursa bu,
    uygulamanın geri kalanı için kaynak açma yükümlülüğü doğurabilecek bir
    hukuki sorudur ve bir hukuk danışmanına sorulmalıdır.
+### 4.2 Modül ve sembol denetimi (run 47835978549, kaynak `ce6bc6c`)
+
+`lipo -thin arm64` + `nm` ile MobileVLCKit (SHA-256 `7ee7971f…e8bd`)
+incelendi:
+
+- **241 libVLC modülü** statik olarak framework'ün içinde (`vlc_entry__*`).
+- **x264 kodlayıcı API'si yok:** `x264_encoder_open` = 0. Görülen x264
+  dizeleri FFmpeg'in H.264 çözücüsüne aittir; GPL'li libx264 bağlı değildir.
+- VLC 3'ün bilinen **GPL lisanslı modüllerinden hiçbiri yok**: liba52
+  (`codec_a52`), libdca (`codec_dca`), libmpeg2, libmad, FAAD, x264/x265,
+  postproc filtresi, DVD okuma (dvdread/dvdnav), goom, projectM. a52/dts yalnızca
+  VLC'nin kendi `packetizer_a52` / `packetizer_dts` modülleri olarak var.
+- Bağlı üçüncü taraf kütüphanelerin çoğu LGPL veya izin verici lisanslıdır
+  (FFmpeg LGPL 2.1+, mpg123, twolame, soxr, live555, libsmb2, libnfs: LGPL;
+  opus, vorbis, theora, speex, vpx, aom, dav1d, libarchive: BSD; libass: ISC;
+  libxml2: MIT; FreeType: FTL/GPL ikili lisans).
+- **Doğrulanamayan:** `codec_libzvbi` (teletext) modülünün dayandığı libzvbi
+  sürümünün lisansı ve 241 modülün kaynak başlıklarının tek tek lisansı bu
+  ikili denetimle kanıtlanamaz; VLCKit 3.6.0 derleme betiği ve kaynak
+  başlıklarıyla bir hukuk danışmanı tarafından teyit edilmesi önerilir.
+
 3. **Kaynağın üç yıl erişilebilirliği:** LGPL-2.1 §6, karşılık gelen kaynağın
    sağlanmasını ister. Şu an upstream VideoLAN deposuna bağlantı veriliyor;
    kaynağın bir kopyasını ekibin kendi sunucusunda da tutmak en güvenli yoldur.

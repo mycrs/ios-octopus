@@ -19,7 +19,7 @@ HOW TO REVIEW (no account needed)
 9. Settings > Source check and support report; Settings > App > Open Source Licenses; Settings > Player > Auto-Hide Controls.
 
 DEVICES TESTED (BUILD 14)
-Automated Release-build test suite on simulators: __IPHONE_SIM__ and __IPAD_SIM__. Build 14 was not tested on a physical device before submission.
+Automated Release-build test suite on simulators: iPhone 17 Pro simulator (iOS 26.4) and iPad Pro 13-inch (M5) simulator (iPadOS 26.4). Build 14 was not tested on a physical device before submission.
 
 EXTERNAL SERVICES
 None operated by us. Requests go only to the source the user adds, to archive.org and blender.org when the sample library is opened, and to octopusplayer.com only when the user opens the privacy or support link in Safari. No analytics, advertising, tracking or crash SDKs.
