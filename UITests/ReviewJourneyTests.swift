@@ -112,8 +112,13 @@ final class ReviewJourneyTests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [episodeRendered], timeout: 45), .completed,
                        "Örnek bölüm gerçek video karesi göstermeli")
         closePlayer(nativeVideo: episodeVideo)
-        assertWindowOrientation(isLandscape: false)
+        // Aynı sunucunun kapanış sonrası dikey yönü film ve canlı akışında
+        // pencere geometrisiyle doğrulanır. Run 47836040974'te bölüm kapanışından
+        // sonra `application.snapshot()` 10 sn boyunca pencere içermedi; özgün
+        // ekran kaydı aynı anda dikey dizi detayını gösteriyordu. Burada dönüş,
+        // gerçek liste öğesinin varlığı ve video yüzeyinin kalkmasıyla doğrulanır.
         XCTAssertTrue(episode.waitForExistence(timeout: 10), "Kapatınca aynı bölüm listesine dönülmeli")
+        XCTAssertFalse(episodeVideo.exists, "Kapanıştan sonra video yüzeyi kalmamalı")
 
         movies.tap()
         // Aynı sekmenin yığınına dönülür: film detayından köke geri dön.
