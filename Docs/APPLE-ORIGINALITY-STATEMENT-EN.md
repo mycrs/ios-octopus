@@ -14,8 +14,9 @@ repository, and we are glad to provide repository excerpts on request.
   was not submitted to the App Store under any other name or account.
 - The private repository starts on August 4, 2026 with an empty modular
   skeleton. Its screens are placeholders that read "coming in phase 4".
-  Features were then added in numbered phases (318 commits to date), each
-  verified by automated tests.
+  Features were then added in numbered phases. Build 14 is built from
+  commit `7e7709b`, the 329th commit, and every change is verified by
+  automated tests.
 - The app is about 28,700 lines of Swift written for this app, in nine
   local Swift packages plus a thin app shell. It has about 16,400 lines of
   test code: around 700 unit and integration tests, and a Release-build UI
