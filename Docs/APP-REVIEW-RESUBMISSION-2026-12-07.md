@@ -90,23 +90,28 @@ Sample films: Big Buck Bunny and Sintel, (c) Blender Foundation, CC BY 3.0, cred
 
 ## Apple'a yanıt (English) — gönderim onayı ve build 14 doğrulaması sonrası
 
+Ayrıntılı teknik beyan: [`APPLE-ORIGINALITY-STATEMENT-EN.md`](APPLE-ORIGINALITY-STATEMENT-EN.md)
+(App Review Information > Attachment olarak PDF hâlinde eklenebilir).
+
 ```text
 Hello App Review Team,
 
-Thank you for your review. We have made structural changes in build 14 in response to Guideline 4.3(a), and we would like to explain them.
+Thank you for your review. We would like to clarify how Octopus was built and what changed in build 14.
 
-Octopus is our own codebase. It has never been submitted under another name or account, and no part of it was purchased as an app template. We understand the concern was likely the white-label infrastructure that earlier builds still carried. Build 14 removes all of it. The binary no longer contains reseller activation codes, remotely managed branding, announcements or maintenance screens, support links, or alternate server lists. It no longer contacts our own servers at all, and the privacy manifest now declares no collected data.
+Octopus is our own app. It was not purchased, cloned, or rebranded from an app template, and it has not been submitted under any other name or account. Our private repository starts on August 4, 2026 with an empty modular skeleton and grew through 318 commits. It now contains about 28,700 lines of Swift written for this app and about 16,400 lines of tests. The only third-party code is three open-source packages: GRDB.swift (MIT), Nuke (MIT), and VLCKit (LGPL-2.1). Their licenses are listed in Settings > App > Open Source Licenses.
 
-Build 14 also adds features that are specific to iOS and that reviewers can test without an account:
-- importing an M3U playlist from the Files app, or opening one in Octopus from Files, Safari, or Mail, with a secure copy into the app container;
+Earlier iOS builds also connected to the administration server that our Android and Windows apps use. In build 14 we removed that integration completely: there is no remote branding, no announcements or maintenance screens, no backup server lists, and no code-based setup. The iOS app no longer sends any requests to our servers, it behaves the same during and after review, and the App Privacy information now states that no data is collected.
+
+Build 14 also adds features you can review without an account:
+- importing an M3U playlist from the Files app, or opening one in Octopus from Files, Safari, or Mail;
 - a per-source playlist PIN in Settings > Sources;
-- parental controls that apply across lists, search, home shelves, favorites, and the player;
-- a local source check that produces a support report without addresses or credentials;
-- player controls that stay visible for VoiceOver and Switch Control users.
+- Parental Controls that apply to lists, search, home shelves, favorites, and channel switching in the player;
+- a local source check with a support report that leaves out addresses and credentials;
+- player controls that stay visible while VoiceOver or Switch Control is running.
 
-The Review Notes list step-by-step instructions and a sample library of openly licensed films.
+The attached technical statement and the Review Notes give details and step-by-step instructions.
 
-If the app still appears similar to another app, we would be grateful for any detail about which aspect (binary, metadata, or concept) prompted the concern so we can address it directly.
+If App Review still considers the app similar to another app, we would appreciate any detail about which aspect prompted the concern (binary, metadata, or concept), so we can address it directly.
 
 Thank you.
 ```

@@ -510,3 +510,11 @@
 "Liste PIN'i kaydedilemedi. Tekrar dene." = "The playlist PIN couldn't be saved. Try again.";
 "Denetimleri otomatik gizle" = "Auto-Hide Controls";
 "Oynatma sürerken birkaç saniye sonra gizlenir. VoiceOver açıkken her zaman görünür kalır." = "Controls hide after a few seconds during playback. They always stay visible while VoiceOver is on.";
+
+/* Open source licenses */
+"Açık kaynak lisansları" = "Open Source Licenses";
+"Octopus bu kütüphaneler dışında bu uygulama için geliştirilmiş kendi kaynak kodunu kullanır." = "Apart from these libraries, Octopus uses its own source code developed for this app.";
+"Kaynak kodu" = "Source Code";
+"Yerel SQLite veritabanı" = "On-device SQLite database";
+"Kanal logosu ve afiş önbelleği" = "Channel logo and artwork caching";
+"Yerel oynatıcının açamadığı biçimler için uyumluluk oynatıcısı. Değiştirilmeden kullanılır." = "Compatibility player for formats the native player cannot open. Used unmodified.";

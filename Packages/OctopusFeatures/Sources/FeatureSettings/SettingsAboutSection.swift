@@ -7,6 +7,18 @@ extension SettingsScreen {
             AppPolicyLinks()
                 .settingsSurface()
 
+            NavigationLink {
+                OpenSourceLicensesScreen()
+            } label: {
+                SettingsRow(
+                    icon: "doc.plaintext",
+                    title: "Açık kaynak lisansları",
+                    detail: "GRDB.swift, Nuke, VLCKit"
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("settings.licenses")
+
             HStack {
                 Text("Sürüm")
                     .font(Theme.Typography.rowSubtitle)

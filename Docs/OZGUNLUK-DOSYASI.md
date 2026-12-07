@@ -1,0 +1,176 @@
+# Octopus Player (iOS) — Teknik Özgünlük Dosyası
+
+**Hazırlanma:** 7 Aralık 2026 · **Depo:** `github.com/mycrs/ios-octopus` (özel)
+**Kapsam:** iOS / iPadOS uygulaması `com.octopus.iptv`. Android, Android TV ve
+Windows sürümleri ayrı projelerdir ve bu dosyanın kapsamı dışındadır.
+
+Bu dosyadaki her bilgi depodan yeniden üretilebilir. Komutlar her bölümün
+sonunda verilmiştir. Tahmin veya doğrulanamayan iddia içermez.
+
+---
+
+## 1. Özet
+
+| Kanıt | Değer | Nasıl doğrulanır |
+|---|---|---|
+| İlk commit | `fe84d5b` — 4 Ağustos 2026, "Faz 0: modüler mimari iskeleti" | `git log --reverse \| head -1` |
+| İlk commit'in içeriği | 50 Swift dosyası, 3.427 satır; ekranlar yer tutucu ("Faz 4'te gelecek") | `git show fe84d5b:Packages/OctopusFeatures/Sources/FeatureLive/LiveScreen.swift` |
+| Toplam commit | 318 (7 Aralık 2026 itibarıyla) | `git rev-list --count HEAD` |
+| Uygulamanın kendi Swift kodu | ≈ 28.700 satır (9 yerel modül + uygulama kabuğu) | bölüm 3 |
+| Test kodu | ≈ 16.400 satır, ~700 test fonksiyonu + Release UI yolculuğu | bölüm 3 |
+| Depoya gömülü üçüncü taraf kaynak kodu | **Yok** (vendor/Pods klasörü yok) | `git ls-files \| grep -ci "vendor\|pods/"` → 0 |
+| Üçüncü taraf bağımlılık | 3 adet, yalnızca Swift Package Manager ile: GRDB.swift (MIT), Nuke (MIT), VLCKit (LGPL-2.1) | bölüm 4 |
+| Hazır şablon / satın alınmış kod | Depoda yok; ilk commit boş iskelet, özellikler fazlar hâlinde eklendi | bölüm 2 |
+
+## 2. Geliştirme süreci (git geçmişinden)
+
+Depo boş bir modüler iskeletle başlıyor ve özellikler numaralı fazlarla,
+her fazın sonunda test/CI doğrulamasıyla ekleniyor:
+
+| Tarih | Commit | Faz / iş |
+|---|---|---|
+| 04.08.2026 | `fe84d5b` | Faz 0 — modül iskeleti, mimari kurallar betiği, CI |
+| 04.08.2026 | `5cdf460`, `776abf3`, `3fe56c7` | Faz 1 — GRDB şeması, göç zinciri, depolar |
+| 04.08.2026 | `0de4f5a`…`0fa740c` | Faz 2 — ağ katmanı, Xtream sağlayıcısı, M3U ayrıştırıcı, akış hâlinde XMLTV ayrıştırıcı, senkronizasyon |
+| 05.08.2026 | `f475298`, `eb52db7` | Faz 3 — kaynak ekleme ve kaynak yönetimi |
+| 05.08.2026 | `dcb37eb`…`c522b86` | Faz 4 — kendi yönetim panelimize bağlanma (bölüm 6) |
+| 05.08.2026 | `e8d5f85`, `0aee3f5`, `1b2cb50`…`d918288` | Canlı TV, EPG, film ve dizi katalogları |
+| 05–06.08.2026 | `cef967a`, `205aece` | Ebeveyn kilidi ve tüm ekranlara yayılması |
+| 09.08.2026 | `87f4ea8`, `7816f5f`, `183cf63` | AVPlayer motoru, PiP, VLCKit uyumluluk motoru |
+| 10–11.08.2026 | `354ee8a`…`4908349` | VLC yüzeyinde SwiftUI denetimlerinin çizimi (20+ iterasyon) |
+| Eylül–Ekim 2026 | — | App Review düzeltmeleri, örnek kitaplık, kaynak kontrolü, iPad yön yönetimi, Release UI testleri |
+| 07.12.2026 | `74b7205`, `907b84d` | Bayi altyapısının kaldırılması; Dosyalar'dan içe aktarma, "Octopus ile Aç", liste PIN'i, erişilebilir denetimler |
+
+**Commit sahipliği:** 289 commit `mycrs`, 28 commit `umar` (ekip Mac'i), 1 commit
+`Codex` hesabından. 162 commit'te yapay zekâ kodlama asistanı (Claude) ortak
+yazar olarak kayıtlıdır. Uygulama, ekibin belirlediği gereksinimlerle yapay
+zekâ destekli geliştirme yöntemiyle yazılmıştır.
+
+Mimari kararların gerekçeleri ve sahada öğrenilen dersler `Docs/BRAIN.md`
+içinde tarihli olarak tutulur (2.700+ satır).
+
+```bash
+git log --reverse --format='%ad %h %s' --date=short | head -40
+git log --format='%an' | sort | uniq -c
+git log --format='%b' | grep -ci "co-authored-by: claude"
+```
+
+## 3. Kendi geliştirdiğimiz modüller
+
+| Modül | Sorumluluk | Kaynak (satır) | Test (satır) |
+|---|---|---|---|
+| `OctopusDomain` | Varlıklar, depo protokolleri, iş kuralları (abonelik, ebeveyn filtresi, yetişkin içerik tespiti); yalnızca Foundation | 2.084 | 856 |
+| `OctopusCore` | Log, Keychain sırrı deposu | 107 | — |
+| `OctopusData` | Xtream ve M3U sağlayıcıları, akış hâlinde XMLTV, GRDB şeması ve göçler, senkronizasyon, yerel liste içe aktarma | 6.352 | 5.353 |
+| `OctopusNavigation` | Rota ve yönlendirici | 307 | — |
+| `OctopusDesignSystem` | Tema, bileşenler, yerelleştirme denetleyicisi, Nuke yapılandırması | 1.669 | 130 |
+| `OctopusPlayback` | Motor protokolü, AVPlayer motoru, motor seçici, `PlayerController`, Now Playing, ses oturumu | 3.050 | 1.805 |
+| `OctopusPlaybackVLC` | VLCKit motor bağdaştırıcısı | 795 | — |
+| `OctopusFeatures` (9 hedef) | Onboarding, Ana sayfa, Canlı TV, Filmler, Diziler, Arama, Favoriler, Oynatıcı, Ayarlar | 12.319 | 6.348 |
+| Uygulama kabuğu | Composition root, tam ekran oynatıcı sunumu, iPad yön politikası | 1.980 | 1.055 + 855 (UI) |
+
+Ayırt edici, kendi tasarladığımız mekanizmalar (kod referanslarıyla):
+
+- **Çift motorlu oynatma koordinatörü:** `PlayerController` biçim/ipucuna göre
+  AVPlayer veya VLCKit seçer, yalnızca bir kez yedeğe düşer; "ses var ama
+  görüntü yok" durumunu `AVPlayerLayer.isReadyForDisplay` gözcüsüyle yakalar.
+  Ölü canlı yayında artan gecikmeyle 3 sessiz yeniden bağlanma yapar.
+- **Mini ↔ tam ekran tek oturum:** Canlı TV'deki gömülü önizleme ile tam ekran
+  aynı denetleyiciyi paylaşır; geçişte yayın yeniden açılmaz.
+- **Ebeveyn kilidi 7 yüzeyde birden:** listeler, arama, ana sayfa rafları,
+  favoriler ve oynatıcıdaki kanal geçişi. PIN, Keychain'de tuzlu SHA-256 olarak
+  saklanır; okuma hatasında kilit kapalı kalır.
+- **Kaynak kontrolü ve destek raporu:** tek tutarlı SQL okumasıyla katalog
+  sayıları, tekrar eden yayın anahtarları ve eksik rehber/görsel alanları.
+  Paylaşılan rapor adres, kimlik bilgisi, içerik adı ve PIN içermez.
+- **Offline-first katalog:** GRDB üzerinde sayfalı ve indeksli sorgular;
+  kaynak kontrolü SQL'i 50.000 kanallık sentetik katalogda doğrulandı
+  (8 Ekim 2026, `Docs/APP-STORE-INCELEME-2026-10-08.md`).
+- **iPad tam ekran yön politikası:** kendi UIKit hosting denetleyicisi ve
+  sahne kilidi; kapanışta önceki yön ve gezinme yolu korunur.
+- **Mimari kurallar betiği:** `Scripts/check-architecture.sh` modül sınırlarını
+  ve `try!`/`as!`/force unwrap yasağını her değişiklikte denetler.
+
+```bash
+for m in Packages/*/; do echo "$m $(git ls-files "$m"Sources | grep swift$ | xargs cat | wc -l)"; done
+git grep -h "func test" -- '*.swift' | wc -l
+```
+
+## 4. Üçüncü taraf bileşenler ve lisanslar
+
+Depoda üçüncü taraf kaynak kodu bulunmaz. Bağımlılıklar Swift Package
+Manager ile derleme anında indirilir.
+
+| Bileşen | Kullanım | Lisans | Doğrulama |
+|---|---|---|---|
+| [GRDB.swift](https://github.com/groue/GRDB.swift) ≥ 7.0 | SQLite erişimi (yalnızca `OctopusData`) | MIT — © 2015-2025 Gwendal Roué | `gh api repos/groue/GRDB.swift/license` |
+| [Nuke](https://github.com/kean/Nuke) ≥ 12.0 | Görsel önbelleği (yalnızca `OctopusDesignSystem`) | MIT — © 2015-2026 Alexander Grebenyuk | `gh api repos/kean/Nuke/license` |
+| VLCKit 3.6.0 ([vlckit-spm](https://github.com/tylerjonesio/vlckit-spm) ikili paketi) | AVPlayer'ın açamadığı biçimler (yalnızca `OctopusPlaybackVLC`) | LGPL-2.1 — VideoLAN | `gh api repos/videolan/vlckit/license`, `repos/tylerjonesio/vlckit-spm/license` |
+
+**7 Aralık 2026'da giderilen eksik:** MIT ve LGPL-2.1 telif bildirimi ve
+lisans metninin kullanıcıya sunulmasını ister. Uygulamada böyle bir ekran
+yoktu. Artık **Ayarlar > Uygulama > Açık kaynak lisansları** üç bileşeni,
+amaçlarını, telif satırlarını, kaynak kod adreslerini ve projelerin kendi
+LICENSE/COPYING dosyalarından alınmış tam lisans metinlerini gösteriyor
+(`App/Resources/Licenses/`).
+
+**LGPL-2.1 için açık nokta (hukuki doğrulama önerilir):** VLCKit değiştirilmeden
+kullanılır ve kaynak adresi uygulamada gösterilir. vlckit-spm'in dağıttığı
+xcframework'ün dinamik mi statik mi bağlandığı bu Windows ortamında ikili
+incelenemediği için doğrulanmadı. Statik bağlıysa LGPL-2.1 §6 yeniden
+bağlamaya izin verecek nesne dosyalarının talep hâlinde sağlanmasını ister.
+Bu bir hukuki değerlendirmedir; kesin sonuç için hukuk danışmanına sorulmalı.
+
+## 5. Mimari kararlar (özet)
+
+`Docs/BRAIN.md` §2'deki kilitli kararlardan seçmeler:
+
+| Karar | Gerekçe |
+|---|---|
+| 9 bağımsız Swift paketi; feature'lar birbirini ve Data'yı import edemez | Derleyici modül sınırlarını zorlar, ana dosya şişmez |
+| Somut tipler yalnızca `AppContainer` içinde birleşir; singleton yok | Bağımlılıklar `init` ile enjekte edilir, her ViewModel sahte bağımlılıkla test edilir |
+| iOS 16 hedefi: `ObservableObject` + GRDB (SwiftData/`@Observable` değil) | Geniş cihaz desteği |
+| AVPlayer birincil, VLCKit yedek | AVPlayer PiP/AirPlay/Now Playing verir; VLC yalnızca gerektiğinde ölçülmüş bellek bedeliyle devreye girer |
+| Üçüncü denenen motor (KSPlayer) kaldırıldı | UHD/HEVC yayınında kütüphane içi deterministik çökme |
+| XcodeGen; `.xcodeproj` depoda yok | Windows'ta düzenlenebilir proje tanımı |
+
+## 6. Bayi altyapısı: neden vardı, neden kaldırıldı
+
+**Neden vardı.** Octopus Player'ın Android, Android TV ve Windows sürümleri
+ekibin kendi yönetim paneliyle (ayrı depo) çalışır. Panel; marka rengi,
+duyuru, bakım modu, yedek sunucu listesi ve "hızlı kurulum" sunar. Hızlı
+kurulumda kullanıcı liste bilgisini telefondan/webden girer, televizyonda 4
+haneli kodla kurar. iOS sürümü ilk fazlarda bu ürün ailesiyle özellik
+eşitliği için aynı panele bağlandı (Faz 4, `dcb37eb`…`c522b86`, 5 Ağustos
+2026; bayi kodu genişletmeleri `0c04ef4`…`832a3bb`, 10 Ağustos 2026).
+
+**Neden sorun oldu.**
+1. Apple 27 ve 31 Ağustos'ta **5.6** ile reddetti: "Sunucu adresi" alanına 4
+   haneli bir kod yazılınca alan, belgelenmemiş biçimde panelden gelen başka
+   sunuculara yönlendiriyordu. Bu davranış 6 Eylül'de binary'den çıkarıldı
+   (`caa2452`, `277bd36`).
+2. Kalan parçalar (duyuru, bakım/platform kapısı, elle girişi kapatabilen
+   bayrak, uzaktan marka, destek bağlantıları) uygulamanın incelemeden sonra
+   uzaktan farklı davranabilmesine imkân veriyordu. Bu, Guideline 2.3.1 ve 5.6
+   açısından risktir.
+3. 8 Kasım'daki build 13 commit'i (`fa43b6f`) bunları yalnızca etkisizleştirdi.
+   Panel istemcisi var olmayan bir adrese (`octopusplayer.com/api/app-config`,
+   HTTP 404) istek atmaya devam ediyordu.
+
+**Nasıl kaldırıldı (7 Aralık 2026, `74b7205`).** Domain varlıklarından App
+katmanına kadar aktivasyon kodu, uzak yapılandırma, duyuru, bakım kapısı,
+destek bağlantıları, DNS failover ve kullanılmayan HTTP POST yolu silindi.
+iOS uygulaması artık geliştirici sunucusuna hiç istek atmaz. Gizlilik
+manifesti ve App Store gizlilik etiketi "Data Not Collected" oldu. Kod git
+geçmişinde durur. Android/Windows sürümleri ve panel etkilenmez.
+
+**Korunan kullanıcı verisi.** Kaynaklar, favoriler, izleme geçmişi ve
+ilerleme korunur. Eski bir sürümün yazdığı ve artık tanınmayan kaynak satırı
+listeyi bozmaz, atlanır (test: `test_legacyActivationRow_…`). Hızlı kurulumla
+konmuş liste PIN'leri korunur ve artık Ayarlar > Kaynaklar'dan yönetilebilir.
+
+## 7. Apple'a sunulacak metin
+
+İngilizce, yalnızca doğrulanabilir maddeleri içeren beyan:
+[`APPLE-ORIGINALITY-STATEMENT-EN.md`](APPLE-ORIGINALITY-STATEMENT-EN.md).
+App Review yanıtı ve Review Notes: [`APP-REVIEW-RESUBMISSION-2026-12-07.md`](APP-REVIEW-RESUBMISSION-2026-12-07.md).
