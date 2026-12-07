@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <title>Gizlilik Politikası | Octopus Player</title>
+  <meta name="description" content="Octopus Player gizlilik politikası ve veri işleme bilgileri.">
+  <link rel="canonical" href="https://octopusplayer.com/privacy-policy/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Gizlilik Politikası | Octopus Player">
+  <meta property="og:description" content="Octopus Player gizlilik politikası ve veri işleme bilgileri.">
+  <meta property="og:url" content="https://octopusplayer.com/privacy-policy/">
+  <meta property="og:image" content="https://octopusplayer.com/assets/octopus.logo.png">
+  <meta property="og:locale" content="tr_TR">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Gizlilik Politikası | Octopus Player">
+  <meta name="twitter:description" content="Octopus Player gizlilik politikası ve veri işleme bilgileri.">
+  <meta name="twitter:image" content="https://octopusplayer.com/assets/octopus.logo.png">
+
+  <link rel="icon" href="../assets/octopus-player-logo.png" sizes="any">
+  <link rel="icon" href="../assets/octopus-player-logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/octopus-player-logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #07080d;
+      --surface:   #0e1018;
+      --border:    rgba(255,255,255,.08);
+      --text:      #e8eaf0;
+      --muted:     #6e7387;
+      --accent:    #7c5cfc;
+      --accent2:   #a78bfa;
+      --glow:      rgba(124,92,252,.18);
+      --radius:    18px;
+      --ff-head:   'Space Grotesk', sans-serif;
+      --ff-body:   'Inter', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--ff-body);
+      font-size: 15px;
+      line-height: 1.75;
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7,8,13,.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+    }
+    .nav-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-img { height: 30px; width: auto; }
+    .logo-name {
+      font-family: var(--ff-head);
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--text);
+      letter-spacing: -.3px;
+    }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 80px 24px 56px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 0%, var(--glow), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--accent2);
+      background: rgba(124,92,252,.12);
+      border: 1px solid rgba(124,92,252,.25);
+      border-radius: 99px;
+      padding: 5px 14px;
+      margin-bottom: 22px;
+    }
+    .hero h1 {
+      font-family: var(--ff-head);
+      font-size: clamp(30px, 5vw, 50px);
+      font-weight: 700;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      color: #fff;
+      max-width: 680px;
+      margin: 0 auto 16px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(130deg, var(--accent2), #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-date {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* LAYOUT */
+    .layout {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 24px 100px;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    /* SIDEBAR */
+    .toc {
+      position: sticky;
+      top: 80px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+    }
+    .toc-title {
+      font-family: var(--ff-head);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .toc a {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: color .2s, background .2s;
+      line-height: 1.4;
+    }
+    .toc a:hover {
+      color: var(--accent2);
+      background: rgba(124,92,252,.08);
+    }
+    .toc-lang {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .lang-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(124,92,252,.15);
+      color: var(--accent2);
+      border: 1px solid rgba(124,92,252,.2);
+      letter-spacing: .5px;
+    }
+
+    /* CONTENT */
+    .content { min-width: 0; }
+    .lang-section { margin-bottom: 60px; }
+
+    .lang-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+    .lang-badge::before {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* INTRO CARD */
+    .intro-card {
+      background: linear-gradient(135deg, rgba(124,92,252,.12), rgba(167,139,250,.06));
+      border: 1px solid rgba(124,92,252,.22);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: #b4b9d0;
+      line-height: 1.8;
+    }
+
+    /* POLICY BLOCKS */
+    .policy-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 10px;
+      transition: border-color .2s;
+    }
+    .policy-block:hover { border-color: rgba(124,92,252,.3); }
+
+    .policy-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 22px;
+    }
+    .policy-num {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: rgba(124,92,252,.15);
+      border: 1px solid rgba(124,92,252,.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--ff-head);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent2);
+    }
+    .policy-title {
+      font-family: var(--ff-head);
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: -.2px;
+    }
+    .policy-body {
+      padding: 16px 22px 20px;
+      border-top: 1px solid var(--border);
+      color: #9da3bb;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    .policy-body p + p { margin-top: 10px; }
+
+    /* CONTACT */
+    .contact-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--surface);
+      margin-top: 10px;
+    }
+    .contact-icon {
+      flex-shrink: 0;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(124,92,252,.15);
+      border: 1px solid rgba(124,92,252,.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .contact-card a {
+      color: var(--accent2);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .contact-card a:hover { text-decoration: underline; }
+    .contact-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+      font-weight: 500;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+
+    /* DIVIDER */
+    .lang-divider {
+      border: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border) 30%, var(--border) 70%, transparent);
+      margin: 60px 0;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 24px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--accent2); }
+
+    /* RESPONSIVE */
+    @media (max-width: 720px) {
+      .layout { grid-template-columns: 1fr; }
+      .toc { display: none; }
+    }
+  </style>
+  <link rel="stylesheet" href="/assets/nightshift.css?v=20261004-public" />
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <img src="https://octopusplayer.com/assets/octopus.logo.png" alt="Octopus Player" class="logo-img">
+    <span class="logo-name">Octopus Player</span>
+    <div class="legal-nav-links"><a href="/speed-test/">Hız Testi</a><a href="mailto:app@octopusplayer.com">app@octopusplayer.com</a></div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-eyebrow">🛡 Legal</div>
+  <h1>Privacy <em>Policy</em></h1>
+  <p class="hero-date">Last updated: 7 December 2026 &nbsp;·&nbsp; Son güncelleme: 7 Aralık 2026</p>
+</header>
+
+<div class="layout">
+
+  <aside class="toc">
+    <p class="toc-title">Contents</p>
+    <a href="#en-1">1. Data We Don't Collect</a>
+    <a href="#en-2">2. Playlists &amp; Logins</a>
+    <a href="#en-3">3. Quick Setup (Android, Android TV, Windows)</a>
+    <a href="#en-ios">3a. iOS App</a>
+    <a href="#en-4">4. Third-Party Services</a>
+    <a href="#en-5">5. User Responsibility</a>
+    <a href="#en-6">6. Children</a>
+    <a href="#en-7">7. Contact</a>
+    <div class="toc-lang">
+      <a href="#en"><span class="lang-pill">EN</span> &nbsp;English</a>
+      <a href="#tr"><span class="lang-pill">TR</span> &nbsp;Türkçe</a>
+    </div>
+  </aside>
+
+  <main class="content">
+
+    <!-- ENGLISH -->
+    <section class="lang-section" id="en">
+      <p class="lang-badge">English</p>
+
+      <div class="intro-card">
+        Octopus Player is a media player application that allows users to play their own legal M3U or Xtream Codes playlists.
+        The iOS version also offers an optional sample library of openly licensed films.
+        Octopus Player does not sell or provide commercial TV subscriptions or commercial content packages.
+        Apart from this iOS sample library, Octopus Player does not provide, host, or distribute TV channels, movies, series, live streams, or digital content.
+      </div>
+
+      <div class="policy-block" id="en-1">
+        <div class="policy-header">
+          <div class="policy-num">01</div>
+          <p class="policy-title">Data We Do Not Collect</p>
+        </div>
+        <div class="policy-body">
+          <p>Octopus Player does not use advertising SDKs, analytics SDKs, or user tracking systems.</p>
+          <p>We do not collect your name, address, phone number, precise location, device contacts, photos, microphone data, or camera data through the app. How the iOS app handles data is described in <a href="#en-ios">section 3a</a> below.</p>
+        </div>
+      </div>
+
+      <div class="policy-block" id="en-2">
+        <div class="policy-header">
+          <div class="policy-num">02</div>
+          <p class="policy-title">Playlists and IPTV Login Information</p>
+        </div>
+        <div class="policy-body">
+          <p>When users manually add an M3U or Xtream Codes playlist inside the app, this information is stored locally on the user's device.</p>
+          <p>These playlist details are not backed up to our servers by the app.</p>
+        </div>
+      </div>
+
+      <div class="policy-block" id="en-3">
+        <div class="policy-header">
+          <div class="policy-num">03</div>
+          <p class="policy-title">Quick Setup / Activation Code (Android, Android TV, Windows)</p>
+        </div>
+        <div class="policy-body">
+          <p>If the user chooses to use the Quick Setup feature on our website, playlist information may be temporarily processed on our server only for the purpose of transferring the playlist to the user's device through a short activation code.</p>
+          <p>This temporary data is kept for a maximum of 10 minutes and is deleted after the code is used or expires.</p>
+        </div>
+      </div>
+
+      <div class="policy-block" id="en-ios">
+        <div class="policy-header">
+          <div class="policy-num">03a</div>
+          <p class="policy-title">iOS App</p>
+        </div>
+        <div class="policy-body">
+          <p>The iOS and iPadOS version of Octopus Player does not send any requests to Octopus servers and does not include Quick Setup or activation codes.</p>
+          <p>Playlists, account details you enter, favorites, viewing history, playback progress and settings are stored only on your device. Provider passwords are kept in the iOS Keychain and are sent only to the provider you add.</p>
+          <p>If you open the optional sample library, its films and artwork are loaded directly from archive.org and blender.org. The privacy policy and support links open in Safari. The iOS app does not use advertising, analytics, tracking or crash-reporting SDKs.</p>
+        </div>
+      </div>
+
+      <div class="policy-block" id="en-4">
+        <div class="policy-header">
+          <div class="policy-num">04</div>
+          <p class="policy-title">Third-Party Services</p>
+        </div>
+        <div class="policy-body">
+          <p>Octopus Player may use The Movie Database (TMDB) API to enrich movie and series screens with metadata or images. No personal user data is sent to TMDB by Octopus Player for this purpose.</p>
+          <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+        </div>
+      </div>
+
+      <div class="policy-block" id="en-5">
+        <div class="policy-header">
+          <div class="policy-num">05</div>
+          <p class="policy-title">User Responsibility</p>
+        </div>
+        <div class="policy-body">
+          <p>Users are responsible for ensuring that the playlists and content they add to Octopus Player are legal and that they have the necessary rights to access such content.</p>
+          <p>Octopus Player does not support or encourage copyright infringement.</p>
+        </div>
+      </div>
+
+      <div class="policy-block" id="en-6">
+        <div class="policy-header">
+          <div class="policy-num">06</div>
+          <p class="policy-title">Children</p>
+        </div>
+        <div class="policy-body">
+          <p>Octopus Player is not designed specifically for children and does not knowingly collect personal data from children.</p>
+        </div>
+      </div>
+
+      <div class="policy-block" id="en-7">
+        <div class="policy-header">
+          <div class="policy-num">07</div>
+          <p class="policy-title">Contact</p>
+        </div>
+        <div class="policy-body">
+          <p>For privacy-related questions, please reach out:</p>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-icon">✉️</div>
+        <div>
+          <p class="contact-label">Email</p>
+          <a href="mailto:gece1serhatkalp@gmail.com">gece1serhatkalp@gmail.com</a>
+        </div>
+      </div>
+    </section>
+
+    <hr class="lang-divider">
+
+    <!-- TURKISH -->
+    <section class="lang-section" id="tr">
+      <p class="lang-badge">Türkçe</p>
+
+      <div class="intro-card">
+        Octopus Player, kullanıcıların kendi yasal M3U veya Xtream Codes çalma listelerini oynatmasına yardımcı olan bir medya oynatıcı uygulamasıdır.
+        iOS sürümü ayrıca açık lisanslı filmlerden oluşan isteğe bağlı bir örnek kitaplık sunar.
+        Octopus Player ticari TV abonelikleri veya ticari içerik paketleri satmaz veya sağlamaz.
+        Bu iOS örnek kitaplığı dışında Octopus Player TV kanalı, film, dizi, canlı yayın veya dijital içerik sağlamaz, barındırmaz veya dağıtmaz.
+      </div>
+
+      <div class="policy-block">
+        <div class="policy-header">
+          <div class="policy-num">01</div>
+          <p class="policy-title">Toplamadığımız Veriler</p>
+        </div>
+        <div class="policy-body">
+          <p>Octopus Player reklam SDK'sı, analiz SDK'sı veya kullanıcı takip sistemi kullanmaz.</p>
+          <p>Uygulama aracılığıyla adınız, adresiniz, telefon numaranız, kesin konumunuz, rehber, fotoğraf, mikrofon veya kamera verileriniz toplanmaz. iOS uygulamasının verileri nasıl işlediği aşağıdaki <a href="#tr-ios">3a bölümünde</a> açıklanır.</p>
+        </div>
+      </div>
+
+      <div class="policy-block">
+        <div class="policy-header">
+          <div class="policy-num">02</div>
+          <p class="policy-title">Playlist ve IPTV Giriş Bilgileri</p>
+        </div>
+        <div class="policy-body">
+          <p>Kullanıcı uygulama içinde manuel olarak M3U veya Xtream Codes bilgisi eklediğinde, bu bilgiler kullanıcının cihazında yerel olarak saklanır.</p>
+          <p>Uygulama bu playlist bilgilerini sunucularımıza yedeklemez.</p>
+        </div>
+      </div>
+
+      <div class="policy-block">
+        <div class="policy-header">
+          <div class="policy-num">03</div>
+          <p class="policy-title">Hızlı Kurulum / Aktivasyon Kodu (Android, Android TV, Windows)</p>
+        </div>
+        <div class="policy-body">
+          <p>Kullanıcı web sitemizdeki Hızlı Kurulum özelliğini kullanırsa, playlist bilgileri yalnızca kısa aktivasyon kodu aracılığıyla kullanıcının cihazına aktarılmak amacıyla geçici olarak sunucumuzda işlenebilir.</p>
+          <p>Bu geçici veriler en fazla 10 dakika saklanır ve kod kullanıldıktan ya da süresi dolduktan sonra silinir.</p>
+        </div>
+      </div>
+
+      <div class="policy-block" id="tr-ios">
+        <div class="policy-header">
+          <div class="policy-num">03a</div>
+          <p class="policy-title">iOS Uygulaması</p>
+        </div>
+        <div class="policy-body">
+          <p>Octopus Player'ın iOS ve iPadOS sürümü Octopus sunucularına hiçbir istek göndermez; Hızlı Kurulum veya aktivasyon kodu içermez.</p>
+          <p>Eklediğin listeler, girdiğin hesap bilgileri, favoriler, izleme geçmişi, kaldığın yer bilgileri ve ayarlar yalnızca cihazında saklanır. Sağlayıcı parolaları iOS Anahtar Zinciri'nde tutulur ve yalnızca eklediğin sağlayıcıya gönderilir.</p>
+          <p>İsteğe bağlı örnek kitaplığı açarsan filmler ve görseller doğrudan archive.org ve blender.org adreslerinden yüklenir. Gizlilik politikası ve destek bağlantıları Safari'de açılır. iOS uygulaması reklam, analiz, takip veya çökme raporu SDK'sı kullanmaz.</p>
+        </div>
+      </div>
+
+      <div class="policy-block">
+        <div class="policy-header">
+          <div class="policy-num">04</div>
+          <p class="policy-title">Üçüncü Taraf Hizmetleri</p>
+        </div>
+        <div class="policy-body">
+          <p>Octopus Player, film ve dizi ekranlarını görsel/metadata açısından zenginleştirmek için The Movie Database (TMDB) API kullanabilir. Bu işlem için TMDB'ye kişisel kullanıcı verisi gönderilmez.</p>
+          <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+        </div>
+      </div>
+
+      <div class="policy-block">
+        <div class="policy-header">
+          <div class="policy-num">05</div>
+          <p class="policy-title">Kullanıcı Sorumluluğu</p>
+        </div>
+        <div class="policy-body">
+          <p>Kullanıcılar, Octopus Player'a ekledikleri playlistlerin ve eriştikleri içeriklerin yasal olduğundan ve gerekli kullanım haklarına sahip olduklarından sorumludur.</p>
+          <p>Octopus Player telif hakkı ihlallerini desteklemez veya teşvik etmez.</p>
+        </div>
+      </div>
+
+      <div class="policy-block">
+        <div class="policy-header">
+          <div class="policy-num">06</div>
+          <p class="policy-title">Çocuklar</p>
+        </div>
+        <div class="policy-body">
+          <p>Octopus Player özellikle çocuklara yönelik olarak tasarlanmamıştır ve çocuklardan bilerek kişisel veri toplamaz.</p>
+        </div>
+      </div>
+
+      <div class="policy-block">
+        <div class="policy-header">
+          <div class="policy-num">07</div>
+          <p class="policy-title">İletişim</p>
+        </div>
+        <div class="policy-body">
+          <p>Gizlilik ile ilgili sorularınız için bize ulaşabilirsiniz:</p>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-icon">✉️</div>
+        <div>
+          <p class="contact-label">E-Posta</p>
+          <a href="mailto:gece1serhatkalp@gmail.com">gece1serhatkalp@gmail.com</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <p>© 2026 Octopus Player &nbsp;·&nbsp; <a href="https://octopusplayer.com">octopusplayer.com</a> &nbsp;·&nbsp; <a href="/">Ana Sayfa</a> &nbsp;·&nbsp; <a href="/support/">Destek</a> &nbsp;·&nbsp; <a href="/sss/">SSS</a> &nbsp;·&nbsp; <a href="/terms-of-service/">Kullanım Koşulları</a></p>
+  <p><a href="mailto:app@octopusplayer.com">app@octopusplayer.com</a></p>
+</footer>
+
+</body>
+</html>
