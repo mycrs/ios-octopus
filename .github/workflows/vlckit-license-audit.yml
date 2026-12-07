@@ -1,0 +1,119 @@
+name: Bağımlılık lisans denetimi (VLCKit)
+
+# Salt okunur denetim: mağaza paketinin `xcodebuild archive` yolunu imzasız
+# tekrarlar ve üretilen Octopus.app ile çözümlenen VLCKit ikilisini Apple
+# araçlarıyla inceler. Hiçbir gizli anahtar kullanmaz, Apple'a yükleme yapmaz.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Arşiv ve VLCKit ikili denetimi
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Xcode sürümünü göster
+        run: xcodebuild -version
+
+      - name: XcodeGen kur ve projeyi üret
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Mağaza yoluyla aynı Release arşivini imzasız üret
+        run: |
+          xcodebuild archive \
+            -project Octopus.xcodeproj \
+            -scheme Octopus \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Octopus.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: İkilileri incele
+        run: |
+          set -uo pipefail
+          REPORT="$RUNNER_TEMP/license-audit.txt"
+          APP="$RUNNER_TEMP/Octopus.xcarchive/Products/Applications/Octopus.app"
+          DD="$RUNNER_TEMP/DerivedData"
+          {
+            echo "# Kaynak commit: $GITHUB_SHA"
+            echo "# Xcode: $(xcodebuild -version | tr '\n' ' ')"
+            echo
+            echo "## Çözümlenen paket sürümleri (Package.resolved)"
+            find "$DD" Octopus.xcodeproj -name Package.resolved -print -exec cat {} \; 2>/dev/null | head -80
+            echo
+            echo "## Uygulama paketi"
+            echo "CFBundleVersion: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")"
+            echo "CFBundleShortVersionString: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")"
+            echo "### Frameworks/ içeriği"
+            ls -la "$APP/Frameworks" 2>&1 || echo "Frameworks klasörü yok"
+            echo "### Ana yürütülebilir: file / lipo"
+            file "$APP/Octopus"
+            lipo -info "$APP/Octopus"
+            echo "### Ana yürütülebilir: bağlı dinamik kütüphaneler (otool -L)"
+            otool -L "$APP/Octopus"
+            echo "### Ana yürütülebilir içinde tanımlı libvlc sembolleri (nm -gU)"
+            echo "adet: $(nm -gU "$APP/Octopus" 2>/dev/null | grep -c ' _libvlc_' || true)"
+            nm -gU "$APP/Octopus" 2>/dev/null | grep ' _libvlc_' | head -5
+            echo "### Ana yürütülebilir içinde tanımsız (dışarıdan beklenen) libvlc sembolleri (nm -u)"
+            echo "adet: $(nm -u "$APP/Octopus" 2>/dev/null | grep -c '_libvlc_' || true)"
+            echo
+            for FW in "$APP"/Frameworks/*.framework; do
+              [ -d "$FW" ] || continue
+              NAME=$(basename "$FW" .framework)
+              BIN="$FW/$NAME"
+              echo "## Gömülü framework: $NAME"
+              /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$FW/Info.plist" 2>/dev/null | sed 's/^/CFBundleShortVersionString: /'
+              /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$FW/Info.plist" 2>/dev/null | sed 's/^/CFBundleVersion: /'
+              file "$BIN"
+              lipo -info "$BIN" 2>&1
+              echo "install name (otool -D):"; otool -D "$BIN"
+              echo "bağımlılıklar (otool -L):"; otool -L "$BIN"
+              echo "boyut: $(stat -f%z "$BIN") bayt"
+            done
+            echo
+            echo "## SPM ikili artefaktları (xcframework)"
+            find "$DD/SourcePackages/artifacts" -maxdepth 4 -name '*.xcframework' -print 2>/dev/null
+            for XCF in $(find "$DD/SourcePackages/artifacts" -maxdepth 4 -name '*.xcframework' 2>/dev/null); do
+              echo "### $XCF"
+              /usr/libexec/PlistBuddy -c 'Print :AvailableLibraries' "$XCF/Info.plist" 2>/dev/null | grep -E 'LibraryIdentifier|LibraryPath|SupportedPlatform ' | head -20
+              for SLICE in "$XCF"/ios-arm64*; do
+                [ -d "$SLICE" ] || continue
+                echo "#### dilim: $(basename "$SLICE")"
+                find "$SLICE" -maxdepth 3 -type f \( -name '*.a' -o -perm -111 \) | while read -r F; do
+                  echo "dosya: ${F#$XCF/}"
+                  file "$F"
+                  lipo -info "$F" 2>&1
+                  case "$(file -b "$F")" in
+                    *"ar archive"*) echo "ar üye sayısı: $(ar -t "$F" 2>/dev/null | wc -l)";;
+                  esac
+                done
+              done
+            done
+            echo
+            echo "## VLCKit ikilisindeki bileşen ve lisans işaretleri (strings)"
+            VLCBIN=$(find "$APP/Frameworks" -maxdepth 2 -type f -iname '*vlc*' 2>/dev/null | head -1)
+            if [ -z "$VLCBIN" ]; then VLCBIN="$APP/Octopus"; echo "(ayrı framework yok; ana yürütülebilir taranıyor)"; fi
+            echo "taranan: ${VLCBIN#$APP/}"
+            strings -a "$VLCBIN" | grep -E 'VLC media player [0-9]|libvlc version|^3\.0\.[0-9]+|FFmpeg version|Lavc[0-9]|Lavf[0-9]|libavcodec|x264|x265|liba52|libmpeg2|libpostproc|libdvdread|libdvdnav|libass|libfreetype|fribidi|harfbuzz|gnutls|nettle|libxml2|zvbi|libdav1d|opus|vorbis|flac' | sort | uniq -c | sort -rn | head -60
+            echo "### lisans ifadeleri"
+            strings -a "$VLCBIN" | grep -iE 'GNU (Lesser )?General Public License|LGPL|GPLv2|GPLv3|version 2\.1 of the License' | sort | uniq -c | sort -rn | head -20
+          } > "$REPORT" 2>&1
+          cat "$REPORT"
+          {
+            echo '### Bağımlılık lisans denetimi'
+            echo '```'
+            head -c 60000 "$REPORT"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: license-audit
+          path: ${{ runner.temp }}/license-audit.txt
