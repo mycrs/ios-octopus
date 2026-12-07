@@ -222,6 +222,30 @@ final class AVPlayerEngineTests: XCTestCase {
         XCTAssertEqual(renderedEventCount, 1, "Only the visible fixture emits a first-frame event")
     }
 
+    // MARK: - Gerçek medyada sarma
+
+    /// Sahte motor değil: 12 sn'lik yerel H.264 örneği AVPlayer ile çözülür.
+    /// İleri ve geri sarma, anahtar kareye yuvarlanmadan istenen ana gitmeli.
+    func test_seekForwardAndBackOnRealVideo_landsOnRequestedTime() async throws {
+        let engine = AVPlayerEngine()
+        defer { engine.teardown() }
+        await engine.load(makeItem(url: try videoFixtureURL()))
+
+        // AVPlayerItem hazır olmadan sarma isteği servis edilemez.
+        let ready = await waitUntil(timeout: 10) {
+            engine.player.currentItem?.status == .readyToPlay
+        }
+        XCTAssertTrue(ready, "Yerel örnek video oynatılabilir olmalı")
+        let duration = engine.player.currentItem?.duration.seconds ?? 0
+        XCTAssertEqual(duration, 12, accuracy: 0.5, "Örnek 12 saniyelik olmalı")
+
+        await engine.seek(to: 8)
+        XCTAssertEqual(engine.player.currentTime().seconds, 8, accuracy: 0.15, "İleri sarma istenen ana gitmeli")
+
+        await engine.seek(to: 2)
+        XCTAssertEqual(engine.player.currentTime().seconds, 2, accuracy: 0.15, "Geri sarma istenen ana dönmeli")
+    }
+
     // MARK: - Canlı yayın davranışı
 
     func test_seek_isIgnoredForLiveContent() async {

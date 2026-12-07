@@ -102,6 +102,18 @@ final class ReviewJourneyTests: XCTestCase {
         scrollTo(episode)
         XCTAssertTrue(episode.isHittable)
         capture("08-episodes")
+        // Bölüm listesinin görünmesi oynatmanın kanıtı değildir: örnek bölüm
+        // gerçek AVPlayerLayer karesi üretmeli ve kapanışta aynı listeye dönülmeli.
+        episode.tap()
+        let episodeVideo = app.descendants(matching: .any).matching(identifier: "player.native-video").firstMatch
+        let episodeRendered = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", "ready"), object: episodeVideo
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [episodeRendered], timeout: 45), .completed,
+                       "Örnek bölüm gerçek video karesi göstermeli")
+        closePlayer(nativeVideo: episodeVideo)
+        assertWindowOrientation(isLandscape: false)
+        XCTAssertTrue(episode.waitForExistence(timeout: 10), "Kapatınca aynı bölüm listesine dönülmeli")
 
         movies.tap()
         // Aynı sekmenin yığınına dönülür: film detayından köke geri dön.
