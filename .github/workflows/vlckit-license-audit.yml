@@ -17,6 +17,8 @@ permissions:
 jobs:
   audit:
     name: Arşiv ve VLCKit ikili denetimi
+    # Tam arşiv denetimi elle başlatılır (7 Aralık 2026 sonucu: run 47833602115).
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
@@ -125,3 +127,56 @@ jobs:
         with:
           name: license-audit
           path: ${{ runner.temp }}/license-audit.txt
+
+  symbols:
+    name: VLCKit modül ve sembol listesi
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Paketleri çözümle
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -resolvePackageDependencies             -project Octopus.xcodeproj -scheme Octopus             -derivedDataPath "$RUNNER_TEMP/DerivedData"
+
+      - name: Modülleri ve kodlayıcı sembollerini listele
+        shell: bash {0}
+        run: |
+          set -u
+          REPORT="$RUNNER_TEMP/vlckit-symbols.txt"
+          BIN=$(find "$RUNNER_TEMP/DerivedData/SourcePackages/artifacts" -path '*ios-arm64_armv7_armv7s/MobileVLCKit.framework/MobileVLCKit' | head -1)
+          THIN="$RUNNER_TEMP/MobileVLCKit-arm64"
+          lipo "$BIN" -thin arm64 -output "$THIN"
+          {
+            echo "# Kaynak commit: $GITHUB_SHA"
+            echo "ikili: ${BIN#$RUNNER_TEMP/}"
+            shasum -a 256 "$BIN"
+            echo
+            echo "## libVLC modül giriş sembolleri (vlc_entry)"
+            nm "$THIN" 2>/dev/null | grep -o 'vlc_entry[A-Za-z0-9_]*' | sort -u > "$RUNNER_TEMP/modules.txt"
+            echo "adet: $(wc -l < "$RUNNER_TEMP/modules.txt")"
+            cat "$RUNNER_TEMP/modules.txt"
+            echo
+            echo "## GPL lisanslı olabilecek bileşen adayları (sembol adlarında)"
+            for name in x264 x265 a52 mpeg2 dvdread dvdnav postproc faad dca mad goom projectm fluidsynth sid zvbi; do
+              echo "$name: $(nm "$THIN" 2>/dev/null | grep -ci "$name")"
+            done
+            echo
+            echo "## x264 kodlayıcı API sembolleri"
+            nm "$THIN" 2>/dev/null | grep -E 'x264_encoder_(open|encode|close)|x264_param_default' | head -10
+            echo "x264_encoder_open adet: $(nm "$THIN" 2>/dev/null | grep -c 'x264_encoder_open')"
+          } > "$REPORT" 2>&1
+          cat "$REPORT"
+          {
+            echo '### VLCKit modül ve sembol listesi'
+            echo '```'
+            head -c 60000 "$REPORT"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: vlckit-symbols
+          path: ${{ runner.temp }}/vlckit-symbols.txt

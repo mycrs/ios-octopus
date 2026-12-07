@@ -517,4 +517,4 @@
 "Kaynak kodu" = "Source Code";
 "Yerel SQLite veritabanı" = "On-device SQLite database";
 "Kanal logosu ve afiş önbelleği" = "Channel logo and artwork caching";
-"Yerel oynatıcının açamadığı biçimler için uyumluluk oynatıcısı. Değiştirilmeden kullanılır." = "Compatibility player for formats the native player cannot open. Used unmodified.";
+"Yerel oynatıcının açamadığı biçimler için uyumluluk oynatıcısı. libVLC 3.0.21 ve FFmpeg 4.4.4 içerir; değiştirilmeden, ayrı ve dinamik bağlı bir framework olarak dağıtılır." = "Compatibility player for formats the native player cannot open. Includes libVLC 3.0.21 and FFmpeg 4.4.4, distributed unmodified as a separate, dynamically linked framework.";

@@ -114,12 +114,47 @@ amaçlarını, telif satırlarını, kaynak kod adreslerini ve projelerin kendi
 LICENSE/COPYING dosyalarından alınmış tam lisans metinlerini gösteriyor
 (`App/Resources/Licenses/`).
 
-**LGPL-2.1 için açık nokta (hukuki doğrulama önerilir):** VLCKit değiştirilmeden
-kullanılır ve kaynak adresi uygulamada gösterilir. vlckit-spm'in dağıttığı
-xcframework'ün dinamik mi statik mi bağlandığı bu Windows ortamında ikili
-incelenemediği için doğrulanmadı. Statik bağlıysa LGPL-2.1 §6 yeniden
-bağlamaya izin verecek nesne dosyalarının talep hâlinde sağlanmasını ister.
-Bu bir hukuki değerlendirmedir; kesin sonuç için hukuk danışmanına sorulmalı.
+### 4.1 Arşivlenmiş binary denetimi (7 Aralık 2026)
+
+Mağaza paketiyle aynı `xcodebuild archive -configuration Release
+-destination 'generic/platform=iOS'` yolu imzasız çalıştırıldı (GitHub Actions
+run 47833602115, kaynak `11c1ea0`, Xcode 26.6 / 17F113). Bulgular:
+
+| Soru | Kanıt | Sonuç |
+|---|---|---|
+| Çözümlenen sürümler | `Package.resolved` | GRDB.swift 7.12.1, Nuke 12.9.0, vlckit-spm 3.6.0 (`e932bbd`) |
+| VLCKit nasıl bağlı? | `file`: "Mach-O 64-bit **dynamically linked shared library** arm64"; `otool -D`: `@rpath/MobileVLCKit.framework/MobileVLCKit` | **Dinamik.** `Octopus.app/Frameworks/MobileVLCKit.framework` olarak ayrı dosya |
+| Ana uygulama VLC kodunu içeriyor mu? | `otool -L Octopus`: `@rpath/MobileVLCKit.framework/MobileVLCKit`; `nm -gU Octopus \| grep _libvlc_` → 0 | Hayır; yalnızca dinamik bağımlılık |
+| VLCKit içeriği | `strings`: "VLC media player 3.0.21", "FFmpeg version 4.4.4", libopus 1.3, zvbi 0.2.35, libass, libxml2 | libVLC 3.0.21 + FFmpeg 4.4.4 ve codec kütüphaneleri |
+| FFmpeg lisansı | `strings`: "libavcodec/libavformat/libavutil/libswscale license: LGPL version 2.1 or later" | FFmpeg LGPL yapılandırmasıyla derlenmiş |
+| İkili boyutu | 95.780.024 bayt (armv7, armv7s, arm64 dilimleri; App Store cihaz başına inceltir) | — |
+
+**Tamamlanan LGPL-2.1 yükümlülükleri**
+- Kütüphane değiştirilmeden, uygulamadan ayrı ve dinamik bağlı bir framework
+  olarak dağıtılıyor (LGPL-2.1 §6(b) "uygun paylaşımlı kütüphane mekanizması").
+- Lisans metni (`COPYING`) uygulama içinde tam olarak gösteriliyor.
+- Kullanım bildirimi, telif satırı ve dağıtılan **sürümün** kaynağı
+  (`code.videolan.org/videolan/VLCKit/-/tree/3.6.0`, libVLC
+  `code.videolan.org/videolan/vlc/-/tree/3.0.21`) Ayarlar > Uygulama > Açık
+  kaynak lisansları ekranında. Adresler 7 Aralık 2026'da HTTP 200 döndü.
+
+**Çözülemeyen / hukuki değerlendirme gerektiren noktalar**
+1. **Değiştirme hakkı ve iOS imzası:** LGPL-2.1 kullanıcının kütüphaneyi
+   değiştirilmiş bir sürümle yeniden bağlayabilmesini amaçlar. iOS kod imzası
+   bunu cihaz üzerinde pratikte engeller. VideoLAN libVLC'yi App Store
+   dağıtımına izin vermek amacıyla LGPL'ye taşımıştır ve VLCKit bu amaçla
+   yaygın biçimde kullanılır; yine de bu, mahkemede sınanmış bir yorum değildir.
+2. **Modül bazında lisans:** VLC'nin bazı eklenti modülleri GPL lisanslıdır.
+   `strings` çıktısında x264 dizeleri görüldü ("x264 - core %d", "x264 - core
+   0000", "x264_build"). Bu dizeler FFmpeg'in H.264 **çözücüsünün** SEI
+   ayrıştırma metinleriyle aynıdır ve GPL'li libx264 **kodlayıcısının**
+   varlığını kanıtlamaz. Kesin sonuç için modül/sembol listesi ayrı bir
+   denetim işinde çıkarılmıştır (bkz. 4.2). GPL'li bir modül bulunursa bu,
+   uygulamanın geri kalanı için kaynak açma yükümlülüğü doğurabilecek bir
+   hukuki sorudur ve bir hukuk danışmanına sorulmalıdır.
+3. **Kaynağın üç yıl erişilebilirliği:** LGPL-2.1 §6, karşılık gelen kaynağın
+   sağlanmasını ister. Şu an upstream VideoLAN deposuna bağlantı veriliyor;
+   kaynağın bir kopyasını ekibin kendi sunucusunda da tutmak en güvenli yoldur.
 
 ## 5. Mimari kararlar (özet)
 

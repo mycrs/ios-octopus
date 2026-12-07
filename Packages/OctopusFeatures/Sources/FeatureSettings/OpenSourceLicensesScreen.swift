@@ -36,13 +36,15 @@ struct OpenSourceComponent: Identifiable, Equatable {
             sourceURL: URL(string: "https://github.com/kean/Nuke"),
             licenseResource: "License-Nuke"
         ),
+        // Sürümler 7 Aralık 2026 arşiv denetiminden: vlckit-spm 3.6.0 ikilisi
+        // (MobileVLCKit, dinamik framework) libVLC 3.0.21 ve FFmpeg 4.4.4 içerir.
         OpenSourceComponent(
             id: "vlckit",
-            name: "VLCKit",
-            purpose: "Yerel oynatıcının açamadığı biçimler için uyumluluk oynatıcısı. Değiştirilmeden kullanılır.",
+            name: "VLCKit 3.6.0",
+            purpose: "Yerel oynatıcının açamadığı biçimler için uyumluluk oynatıcısı. libVLC 3.0.21 ve FFmpeg 4.4.4 içerir; değiştirilmeden, ayrı ve dinamik bağlı bir framework olarak dağıtılır.",
             licenseName: "GNU Lesser General Public License v2.1",
-            copyright: "Copyright (C) VideoLAN and VLC authors",
-            sourceURL: URL(string: "https://code.videolan.org/videolan/VLCKit"),
+            copyright: "Copyright (C) VideoLAN, VLC authors and FFmpeg developers",
+            sourceURL: URL(string: "https://code.videolan.org/videolan/VLCKit/-/tree/3.6.0"),
             licenseResource: "License-VLCKit-LGPL-2.1"
         )
     ]

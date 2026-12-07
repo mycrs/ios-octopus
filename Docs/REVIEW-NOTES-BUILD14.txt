@@ -1,0 +1,34 @@
+PURPOSE AND AUDIENCE
+Octopus is a player for IPTV sources the user is already authorized to use (Xtream account, M3U/M3U8 link, or M3U file). It sells no subscriptions, includes no channels, and does not link to IPTV services. Audience: people with a legal IPTV or M3U source who want a native iPhone/iPad player with parental controls.
+
+PREVIOUS ISSUES
+- 2.1 (August request): purpose, tested devices, setup steps, external services, regions and third-party material are answered below. The earlier attached recording showed an outdated build and was removed; no new physical-device recording is attached.
+- 5.6: there are no hidden or remotely enabled features. Build 14 removes all server integration (codes, remote branding, announcements, maintenance screens, server lists). The app sends no requests to our servers and behaves the same for review and for users.
+- 2.3.6: Parental Controls are in Settings > Parental Controls (initial PIN 0000). No age assurance.
+- 4.3(a): Octopus is our own codebase, not a template or rebrand. See the attached PDF.
+
+HOW TO REVIEW (no account needed)
+1. Fresh install: Explore Sample Library > Open Sample Library (two CC BY 3.0 Blender films with credits, a sample channel, a labelled sample guide and episode list).
+2. Movies: play a film, close, reopen to see saved progress; add a favorite.
+3. Live TV: select a channel for the preview, tap it for full screen, use Channels to switch.
+4. Series: open the sample collection and play an episode.
+5. M3U link: gear icon > tap the active source under Source > + > M3U > https://octopusplayer.com/review/test.m3u > Save and load content (11 openly licensed Blender films as channels).
+6. M3U file: in Safari long-press that link > Download Linked File, then share it to Octopus, or Sources > + > File > Choose M3U File > Import and load content.
+7. Playlist PIN: Sources > "..." on a source > Set Playlist PIN. Background and reopen the app; the source asks for the PIN.
+8. Parental Controls: unlock with 0000, select a category under Manage protected categories, relock; it is hidden in lists, search, home, favorites and the player.
+9. Settings > Source check and support report; Settings > App > Open Source Licenses; Settings > Player > Auto-Hide Controls.
+
+DEVICES TESTED (BUILD 14)
+Automated Release-build test suite on simulators: __IPHONE_SIM__ and __IPAD_SIM__. Build 14 was not tested on a physical device before submission.
+
+EXTERNAL SERVICES
+None operated by us. Requests go only to the source the user adds, to archive.org and blender.org when the sample library is opened, and to octopusplayer.com only when the user opens the privacy or support link in Safari. No analytics, advertising, tracking or crash SDKs.
+
+REGIONS
+Same features in all regions where the app is offered (not offered in China mainland).
+
+THIRD-PARTY MATERIAL
+Sample films are Creative Commons Attribution (CC BY 3.0) open movies, as listed on their archive.org items: Big Buck Bunny, Sintel and Tears of Steel (Blender Foundation) and Elephants Dream (Orange Open Movie Project). Users are responsible for the rights to sources they add. Open-source libraries: GRDB.swift (MIT), Nuke (MIT), VLCKit (LGPL-2.1).
+
+ATS
+User-supplied providers often use HTTP and are outside our control, so an ATS exception is required. Our own links use HTTPS.
