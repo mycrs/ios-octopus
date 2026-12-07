@@ -21,8 +21,18 @@ public struct AddPlaylistView: View {
         return types
     }()
 
-    public init(dependencies: OnboardingDependencies, onFinished: @escaping () -> Void) {
+    /// - Parameter initialFile: "Octopus ile Aç" ile gelen M3U; form dosya
+    ///   seçeneğinde, dosya seçili olarak açılır.
+    public init(
+        dependencies: OnboardingDependencies,
+        initialFile: URL? = nil,
+        onFinished: @escaping () -> Void
+    ) {
         let model = AddPlaylistViewModel(dependencies: dependencies)
+        if let initialFile, dependencies.localFiles != nil {
+            model.sourceKind = .file
+            model.selectFile(initialFile)
+        }
 #if DEBUG
         if OnboardingDebugLaunch.opensForm {
             model.sourceKind = .xtream

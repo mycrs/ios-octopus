@@ -57,13 +57,25 @@ extension RootView {
         }
     }
 
+    /// Sistem "Octopus ile Aç" ile bir M3U dosyası verdi.
+    ///
+    /// Dosya formda seçili gelir; kullanıcı adı ve içe aktarmayı kendisi
+    /// onaylar. Kendiliğinden kaynak eklenmez.
+    func handleOpenURL(_ url: URL) {
+        guard url.isFileURL else { return }
+        router.present(.importPlaylistFile(url))
+    }
+
     @ViewBuilder
     func sheetContent(for sheet: AppSheet) -> some View {
         switch sheet {
-        case .addPlaylist, .editPlaylist:
+        case .addPlaylist, .editPlaylist, .importPlaylistFile:
             // Kaynak yönetiminden de onboarding'den de aynı form açılır.
             NavigationStack {
-                AddPlaylistView(dependencies: container.makeOnboardingDependencies()) {
+                AddPlaylistView(
+                    dependencies: container.makeOnboardingDependencies(),
+                    initialFile: sheet.importedFileURL
+                ) {
                     router.dismissSheet()
                 }
                 .toolbar {
@@ -85,5 +97,12 @@ extension RootView {
                     }
             }
         }
+    }
+}
+
+private extension AppSheet {
+    var importedFileURL: URL? {
+        if case .importPlaylistFile(let url) = self { return url }
+        return nil
     }
 }

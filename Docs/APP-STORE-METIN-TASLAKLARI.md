@@ -1,5 +1,10 @@
 # App Store Connect — güncel metinler ve inceleme bilgisi
 
+> ⚠️ **Bu dosya build 12 ve öncesine aittir (tarihsel).** Build 14 için
+> geçerli metinler [`APP-REVIEW-RESUBMISSION-2026-12-07.md`](APP-REVIEW-RESUBMISSION-2026-12-07.md)
+> içindedir. Buradaki Quick Setup / kod tabanlı giriş ve Google Play test
+> adresi ifadeleri artık uygulamada karşılığı olmadığı için kullanılmaz.
+
 **8 Ekim 2026.** Önceki taslakların yerini alır. Bu dosya App Store
 Connect'e gönderim kanıtı değildir. Son Release'in sürüm/build, işlev ve
 test kapsamı ile karşılaştırılarak kaydedilir. **Hedef build 9:** isteğe

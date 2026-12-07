@@ -97,6 +97,21 @@ public struct LocalPlaylistFileStore: LocalPlaylistImporting {
             try? FileManager.default.removeItem(at: destination)
             throw AppError.invalidResponse(reason: "Seçilen dosya boş")
         }
+        removeIfOwnInboxCopy(source)
         return fileName
+    }
+
+    /// "Octopus ile Aç" sistemin `Documents/Inbox` altına bıraktığı geçici
+    /// kopyayla gelir. Kopyalandıktan sonra orada ikinci bir liste bırakılmaz.
+    /// Uygulama dışındaki (Dosyalar, iCloud Drive) özgün dosyaya dokunulmaz.
+    private func removeIfOwnInboxCopy(_ source: URL) {
+        guard let documents = try? FileManager.default.url(
+            for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false
+        ) else { return }
+        let inbox = documents.appendingPathComponent("Inbox", isDirectory: true)
+            .standardizedFileURL.path
+        let path = source.standardizedFileURL.path
+        guard path.hasPrefix(inbox + "/") else { return }
+        try? FileManager.default.removeItem(at: source)
     }
 }

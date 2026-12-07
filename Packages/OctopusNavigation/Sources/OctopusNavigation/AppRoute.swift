@@ -74,6 +74,8 @@ public enum AppRoute: Hashable, Sendable {
 /// Modal olarak sunulan ekranlar (stack'e girmez).
 public enum AppSheet: Hashable, Identifiable, Sendable {
     case addPlaylist
+    /// Dosyalar, Safari veya Mail'deki "Octopus ile Aç" ile gelen M3U.
+    case importPlaylistFile(URL)
     case editPlaylist(Playlist.ID)
     case trackSelection
     case parentalLock

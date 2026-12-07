@@ -63,6 +63,7 @@ struct RootView: View {
             sheetContent(for: sheet)
                 .modifier(presentationEnvironment)
         }
+        .onOpenURL(perform: handleOpenURL)
         .onChange(of: scenePhase) { phase in
             Task {
                 if phase == .active { await container.refreshSubscription() }
